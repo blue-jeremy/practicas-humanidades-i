@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Prácticas interactivas · Humanidades I</title>
+<style>
+  :root{
+    --bg:#eef0f2; --surface:#ffffff; --surface-2:#f6f7f8;
+    --ink:#1c2128; --muted:#5b6470; --line:#d8dde3;
+    --accent:#7a2e2e; --accent-ink:#ffffff; --accent-soft:#f7e9e9;
+    --ok:#2e6b34; --ok-soft:#e3efe0; --bad:#a33327; --bad-soft:#f9e4e0;
+    --focus:#205c8a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171b; --surface:#1e232a; --surface-2:#252c35;
+      --ink:#eceff3; --muted:#a7b0bb; --line:#39424e;
+      --accent:#c96a5e; --accent-ink:#1c1210; --accent-soft:#3a2623;
+      --ok:#8fce97; --ok-soft:#22392a; --bad:#f0a294; --bad-soft:#40251f;
+      --focus:#8fc3ec;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+  h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2;margin:0}
+  button{font:inherit;cursor:pointer;min-height:48px}
+  button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+  /* ---------- Portada / índice de temas ---------- */
+  .masthead{border-bottom:3px double var(--ink);padding-bottom:18px;margin-bottom:8px}
+  .course{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h1{font-size:clamp(1.7rem,6vw,2.4rem)}
+  .lede{color:var(--muted);margin:12px 0 0;max-width:56ch}
+  .symbols{font-family:Georgia,serif;font-size:1.15rem;color:var(--muted);letter-spacing:.35em;margin-top:14px}
+  .howto{
+    display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 6px;
+  }
+  .howto span{
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:.88rem;color:var(--muted);
+  }
+  .howto strong{color:var(--ink)}
+  .topics{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+  .topic-btn{
+    width:100%;text-align:left;display:flex;gap:16px;align-items:flex-start;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:18px;color:var(--ink);
+  }
+  .topic-btn:hover{border-color:var(--accent)}
+  .topic-num{
+    font-family:Georgia,serif;font-size:1.5rem;line-height:1;color:var(--accent);
+    border:1px solid var(--line);border-radius:50%;width:44px;height:44px;flex:0 0 44px;
+    display:flex;align-items:center;justify-content:center;background:var(--surface-2);
+  }
+  .topic-main{flex:1;min-width:0}
+  .topic-title{font-family:Georgia,serif;font-size:1.18rem;font-weight:600;display:block}
+  .topic-scope{display:block;color:var(--muted);font-size:.93rem;margin-top:3px}
+  .topic-meta{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .chip{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+  .chip.done{background:var(--ok-soft);border-color:transparent;color:var(--ok);font-weight:700}
+  .topic-arrow{align-self:center;color:var(--muted);font-size:1.3rem}
+  footer{margin-top:34px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:16px}
+
+  /* ---------- Práctica ---------- */
+  .hidden{display:none!important}
+  .back{
+    background:none;border:none;color:var(--accent);font-weight:700;
+    padding:8px 4px;margin:-8px 0 10px;min-height:44px;
+  }
+  .practice-head h2{font-size:clamp(1.45rem,5.5vw,2rem)}
+  .practice-scope{color:var(--muted);margin:8px 0 0}
+  .progress-row{display:flex;align-items:center;gap:12px;margin:22px 0 6px}
+  .progress-track{flex:1;height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--accent);transition:width .3s ease}
+  .progress-label{font-size:.9rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:22px 18px;margin-top:14px;
+  }
+  .q-text{font-size:1.08rem;margin:0 0 18px}
+  .q-text .form{
+    display:block;font-family:Georgia,serif;font-size:1.22rem;text-align:center;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:14px 10px;margin:14px 0 4px;line-height:1.7;overflow-wrap:anywhere;
+  }
+  .options{display:grid;gap:10px}
+  .opt{
+    text-align:left;background:var(--surface-2);border:1.5px solid var(--line);
+    border-radius:12px;padding:13px 15px;color:var(--ink);line-height:1.45;
+    display:flex;gap:11px;align-items:flex-start;width:100%;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt .letter{
+    font-family:Georgia,serif;font-weight:700;color:var(--muted);flex:0 0 auto;
+    width:26px;height:26px;border:1px solid var(--line);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;background:var(--surface);
+  }
+  .opt:disabled{cursor:default;opacity:.92}
+  .opt.correct{background:var(--ok-soft);border-color:var(--ok)}
+  .opt.correct .letter{color:var(--ok);border-color:var(--ok)}
+  .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+  .opt.wrong .letter{color:var(--bad);border-color:var(--bad)}
+  .feedback{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .verdict{font-family:Georgia,serif;font-size:1.15rem;font-weight:700;margin:0 0 6px}
+  .verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+  .why{margin:0;color:var(--ink)}
+  .next-btn{
+    margin-top:18px;width:100%;background:var(--accent);color:var(--accent-ink);
+    border:none;border-radius:12px;padding:14px;font-weight:700;font-size:1.02rem;
+  }
+  .next-btn:hover{filter:brightness(1.08)}
+
+  /* ---------- Tema: preguntas o casos ---------- */
+  .mode-grid{display:grid;gap:12px;margin-top:20px}
+  .mode-btn{
+    text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:20px 18px;color:var(--ink);width:100%;
+  }
+  .mode-btn:hover{border-color:var(--accent)}
+  .mode-title{font-family:Georgia,serif;font-size:1.25rem;font-weight:600;display:block}
+  .mode-desc{display:block;color:var(--muted);margin-top:5px}
+  .mode-status{display:inline-block;margin-top:12px;font-size:.84rem;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--muted)}
+  .mode-status.done{background:var(--ok-soft);border-color:transparent;color:var(--ok);font-weight:700}
+
+  /* ---------- Casos para resolver ---------- */
+  .case-list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+  .case-btn{
+    width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:18px;color:var(--ink);display:flex;gap:15px;align-items:flex-start;
+  }
+  .case-btn:hover{border-color:var(--accent)}
+  .situation{
+    background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;
+    padding:17px 18px;margin-top:14px;
+  }
+  .situation h3{font-family:Georgia,serif;font-size:1.08rem;margin:0 0 7px}
+  .situation p{margin:0 0 8px}
+  .situation p:last-child{margin-bottom:0}
+  .goal{font-weight:700}
+  .worklog{margin-top:16px}
+  .worklog h3{font-family:Georgia,serif;font-size:1.05rem;margin:0 0 9px}
+  .work-lines{list-style:none;counter-reset:work;margin:0;padding:0;display:grid;gap:7px}
+  .work-lines li{
+    counter-increment:work;background:var(--surface);border:1px solid var(--line);
+    border-radius:10px;padding:9px 12px 9px 42px;position:relative;overflow-wrap:anywhere;
+  }
+  .work-lines li::before{
+    content:counter(work);position:absolute;left:11px;top:9px;width:22px;height:22px;
+    border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-size:.8rem;color:var(--muted);background:var(--surface-2);
+  }
+  .step-label{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  .step-prompt{font-size:1.08rem;margin:0 0 16px}
+  .step-note{color:var(--muted);margin:-8px 0 16px}
+  .assembled{
+    min-height:58px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface-2);
+    padding:10px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px;
+  }
+  .assembled:empty::before{content:"Tu respuesta aparecerá aquí.";color:var(--muted)}
+  .assembled.ordered{flex-direction:column;align-items:stretch}
+  .token,.assembled-token,.rule-chip{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 13px;min-height:44px;line-height:1.35;
+  }
+  .assembled.ordered .assembled-token{border-radius:10px;text-align:left}
+  .token:hover,.rule-chip:hover{border-color:var(--accent)}
+  .assembled-token{background:var(--accent-soft);border-color:var(--accent)}
+  .token-bank{display:flex;flex-wrap:wrap;gap:8px}
+  .build-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+  .build-actions .btn-primary,.build-actions .btn-ghost{flex:1 1 150px}
+  .proof-lines{display:grid;gap:8px;margin-bottom:16px}
+  .proof-line{
+    text-align:left;background:var(--surface-2);border:1.5px solid var(--line);border-radius:11px;
+    padding:11px 13px;color:var(--ink);display:flex;gap:12px;align-items:center;width:100%;
+    font-family:Georgia,serif;font-size:1.05rem;overflow-wrap:anywhere;
+  }
+  .proof-line .line-num{
+    flex:0 0 26px;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted);background:var(--surface);
+  }
+  .proof-line.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .proof-line.selected .line-num{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .rule-bank{display:flex;flex-wrap:wrap;gap:8px}
+  .rule-chip.selected{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .truth-wrap{overflow:hidden;border:1px solid var(--line);border-radius:12px}
+  table.truth{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--surface)}
+  table.truth th,table.truth td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 4px;text-align:center;vertical-align:middle}
+  table.truth th:last-child,table.truth td:last-child{border-right:none}
+  table.truth tr:last-child td{border-bottom:none}
+  table.truth th{background:var(--surface-2);font-family:Georgia,serif;font-size:.92rem;overflow-wrap:anywhere}
+  table.truth td{font-family:Georgia,serif}
+  table.truth tr.active-row td{background:var(--accent-soft)}
+  table.truth tr.locked-row td{color:var(--muted)}
+  .cell-btn{
+    width:100%;min-height:42px;border:1.5px solid var(--line);border-radius:9px;
+    background:var(--surface);color:var(--ink);font-family:Georgia,serif;font-weight:700;padding:5px 2px;
+  }
+  .cell-btn:disabled{opacity:.75;cursor:default}
+  .cell-btn.cell-wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+  .cell-btn.cell-right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+  .feedback-box{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .feedback-box.bad .verdict{color:var(--bad)}
+  .feedback-box.ok .verdict{color:var(--ok)}
+  .conclusion{margin-top:16px;background:var(--ok-soft);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .conclusion h3{font-family:Georgia,serif;margin:0 0 8px;font-size:1.15rem}
+  .conclusion p{margin:0}
+
+  /* ---------- Resultado ---------- */
+  .score-big{font-family:Georgia,serif;font-size:3.2rem;line-height:1;text-align:center;margin:10px 0 4px}
+  .score-big small{font-size:1.4rem;color:var(--muted)}
+  .score-note{text-align:center;color:var(--muted);margin:0 auto;max-width:46ch}
+  .review{margin-top:26px}
+  .review h3{font-family:Georgia,serif;font-size:1.15rem;margin:0 0 12px}
+  .review-item{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;background:var(--surface-2)}
+  .review-item p{margin:0 0 7px}
+  .review-item .r-q{font-weight:600}
+  .review-item .r-yours{color:var(--bad)}
+  .review-item .r-right{color:var(--ok);font-weight:700}
+  .review-item .r-why{color:var(--muted);margin-bottom:0}
+  .actions{display:grid;gap:10px;margin-top:24px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;padding:14px;font-weight:700}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px;font-weight:700}
+  @media (min-width:640px){
+    .wrap{padding:40px 24px 72px}
+    .card{padding:28px}
+    .actions{grid-template-columns:1fr 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .progress-fill{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Índice ===== -->
+  <section id="home">
+    <header class="masthead">
+      <p class="course">Humanidades I · Lógica</p>
+      <h1>Prácticas interactivas</h1>
+      <p class="lede">Siete temas de preparación para el examen extraordinario del 7 de enero de 2027. En cada tema puedes responder preguntas y resolver casos completos paso a paso: clasificar, simbolizar, construir tablas y hacer demostraciones.</p>
+      <p class="symbols" aria-hidden="true">¬ ∧ ∨ ⊕ → ↔ ⊢</p>
+    </header>
+    <div class="howto">
+      <span><strong>8 preguntas</strong> por tema</span>
+      <span><strong>3 casos</strong> para resolver</span>
+      <span>Retroalimentación <strong>inmediata</strong></span>
+      <span>Sin registro · <strong>no cuenta para calificación</strong></span>
+    </div>
+    <ol class="topics" id="topicList"></ol>
+    <footer>Material de estudio. Puedes repetir cada práctica las veces que necesites; el resultado se muestra al terminar y no se guarda ni se entrega.</footer>
+  </section>
+
+  <!-- ===== Tema elegido ===== -->
+  <section id="topicHome" class="hidden">
+    <button class="back" id="topicBackBtn" type="button">← Volver a los temas</button>
+    <div class="practice-head">
+      <p class="course" id="topicKicker"></p>
+      <h2 id="topicTitle"></h2>
+      <p class="practice-scope" id="topicScope"></p>
+    </div>
+    <div class="mode-grid">
+      <button class="mode-btn" id="questionsModeBtn" type="button">
+        <span class="mode-title">Preguntas</span>
+        <span class="mode-desc">Ocho preguntas de opción múltiple para comprobar los conceptos del tema.</span>
+        <span class="mode-status" id="questionsStatus"></span>
+      </button>
+      <button class="mode-btn" id="casesModeBtn" type="button">
+        <span class="mode-title">Casos para resolver</span>
+        <span class="mode-desc">Tres situaciones completas que se trabajan paso a paso hasta construir la conclusión.</span>
+        <span class="mode-status" id="casesStatus"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== Lista de casos ===== -->
+  <section id="caseList" class="hidden">
+    <button class="back" id="caseListBackBtn" type="button">← Volver al tema</button>
+    <div class="practice-head">
+      <p class="course" id="caseListKicker"></p>
+      <h2>Casos para resolver</h2>
+      <p class="practice-scope" id="caseListScope"></p>
+    </div>
+    <ol class="case-list" id="caseListItems"></ol>
+  </section>
+
+  <!-- ===== Caso en curso ===== -->
+  <section id="caseRunner" class="hidden">
+    <button class="back" id="caseBackBtn" type="button">← Volver a los casos</button>
+    <div class="practice-head">
+      <p class="course" id="caseKicker"></p>
+      <h2 id="caseTitle"></h2>
+    </div>
+    <div class="progress-row">
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="caseProgressFill"></div></div>
+      <span class="progress-label" id="caseProgressLabel"></span>
+    </div>
+    <div class="situation">
+      <h3>Situación</h3>
+      <div id="caseSituation"></div>
+      <p class="goal" id="caseGoal"></p>
+    </div>
+    <div class="worklog" id="worklogBox">
+      <h3>Tu trabajo</h3>
+      <ol class="work-lines" id="workLines"></ol>
+    </div>
+    <div class="card" id="stepCard"></div>
+    <div class="conclusion hidden" id="caseConclusion">
+      <h3>Conclusión comentada</h3>
+      <p id="caseConclusionText"></p>
+      <div class="actions">
+        <button class="btn-primary" id="nextCaseBtn" type="button"></button>
+        <button class="btn-ghost" id="repeatCaseBtn" type="button">Repetir este caso</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Práctica ===== -->
+  <section id="practice" class="hidden">
+    <button class="back" id="backBtn" type="button">← Volver al tema</button>
+    <div class="practice-head">
+      <p class="course" id="practiceKicker"></p>
+      <h2 id="practiceTitle"></h2>
+      <p class="practice-scope" id="practiceScope"></p>
+    </div>
+    <div class="progress-row">
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel"></span>
+    </div>
+    <div class="card" id="questionCard">
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="options"></div>
+      <div class="feedback hidden" id="feedback" aria-live="polite">
+        <p class="verdict" id="verdict"></p>
+        <p class="why" id="why"></p>
+        <button class="next-btn" id="nextBtn" type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Resultado ===== -->
+  <section id="result" class="hidden">
+    <button class="back" id="resultBackBtn" type="button">← Volver al tema</button>
+    <p class="course" id="resultKicker"></p>
+    <h2 id="resultTitle" style="font-size:clamp(1.45rem,5.5vw,2rem)"></h2>
+    <div class="card">
+      <p class="score-big"><span id="scoreNum"></span><small> / 8</small></p>
+      <p class="score-note" id="scoreNote"></p>
+      <div class="review" id="review"></div>
+      <div class="actions">
+        <button class="btn-primary" id="resultCasesBtn" type="button">Resolver los casos</button>
+        <button class="btn-ghost" id="retryBtn" type="button">Repetir las preguntas</button>
+        <button class="btn-ghost" id="homeBtn" type="button">Elegir otro tema</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+var TOPICS = [
+{
+  title: "Tipos de proposiciones y silogismo categórico",
+  scope: "Proposiciones A, E, I, O; contradictorias; término medio y validez del silogismo.",
+  questions: [
+    { q: "«Todos los mamíferos son vertebrados». ¿Qué tipo de proposición es?",
+      o: ["E: universal negativa", "A: universal afirmativa", "I: particular afirmativa", "O: particular negativa"], a: 1,
+      why: "Es una proposición A: habla de todos los mamíferos (universal) y afirma el predicado (afirmativa)." },
+    { q: "«Algunos estudiantes no entregaron el trabajo». ¿Qué tipo de proposición es?",
+      o: ["O: particular negativa", "A: universal afirmativa", "E: universal negativa", "I: particular afirmativa"], a: 0,
+      why: "Es una proposición O: habla de algunos estudiantes (particular) y niega el predicado (negativa)." },
+    { q: "«Ningún triángulo es un cuadrado». ¿Qué tipo de proposición es?",
+      o: ["I: particular afirmativa", "O: particular negativa", "A: universal afirmativa", "E: universal negativa"], a: 3,
+      why: "Es una proposición E: «ningún» abarca a todos los triángulos (universal) y niega el predicado (negativa)." },
+    { q: "«Algunos metales son líquidos». ¿Qué tipo de proposición es?",
+      o: ["A: universal afirmativa", "E: universal negativa", "I: particular afirmativa", "O: particular negativa"], a: 2,
+      why: "Es una proposición I: habla de algunos metales (particular) y afirma el predicado (afirmativa)." },
+    { q: "¿Cuál es la contradictoria de «Todos los alumnos aprobaron»?",
+      o: ["Ningún alumno aprobó", "Algunos alumnos aprobaron", "Algunos alumnos no aprobaron", "Todos los alumnos no aprobaron"], a: 2,
+      why: "La contradictoria de una A es la O correspondiente: «Algunos alumnos no aprobaron». No pueden ser ambas verdaderas ni ambas falsas." },
+    { q: "«Todos los mamíferos son vertebrados. Todos los perros son mamíferos. Por tanto, todos los perros son vertebrados». ¿Cuál es el término medio?",
+      o: ["Perros", "Vertebrados", "Todos", "Mamíferos"], a: 3,
+      why: "El término medio es «mamíferos»: aparece en las dos premisas y no aparece en la conclusión. Es el que enlaza a los otros dos términos." },
+    { q: "De las premisas «Todo M es P» y «Todo S es M», ¿qué conclusión se sigue válidamente?",
+      o: ["Todo S es P", "Todo P es S", "Algún S no es P", "Ningún S es P"], a: 0,
+      why: "Si todo S está dentro de M y todo M está dentro de P, entonces todo S está dentro de P: «Todo S es P». Es el modo Barbara (AAA)." },
+    { q: "«Todos los perros son mamíferos. Todos los gatos son mamíferos. Por tanto, todos los gatos son perros». ¿Por qué es inválido este silogismo?",
+      o: ["Porque la conclusión es falsa, y eso basta", "Porque tiene más de tres términos", "Porque el término medio, «mamíferos», no está distribuido en ninguna premisa", "Porque las premisas son particulares"], a: 2,
+      why: "El término medio «mamíferos» es predicado de dos proposiciones A, donde no está distribuido: perros y gatos podrían ocupar partes distintas de los mamíferos sin coincidir. Es la falacia del término medio no distribuido." }
+  ]
+},
+{
+  title: "Estructuras argumentativas",
+  scope: "Entimema, polisilogismo, sorites y epiquerema: reconocer cada estructura y lo que la distingue.",
+  questions: [
+    { q: "«Este grupo aprobó lógica; por tanto, tú aprobaste lógica». Una premisa se da por supuesta y no se enuncia. ¿Qué estructura es?",
+      o: ["Sorites", "Entimema", "Epiquerema", "Polisilogismo"], a: 1,
+      why: "Es un entimema: falta la premisa «tú eres alumno de este grupo», que se supone conocida y por eso no se dice." },
+    { q: "«Si estudias, entiendes; si entiendes, resuelves; si resuelves, apruebas; luego, si estudias, apruebas», omitiendo las conclusiones intermedias. ¿Qué estructura es?",
+      o: ["Entimema", "Epiquerema", "Sorites", "Silogismo disyuntivo"], a: 2,
+      why: "Es un sorites: una cadena de silogismos en la que solo se enuncia la conclusión final." },
+    { q: "«La lógica es necesaria, porque ordena el pensamiento, y ordenar el pensamiento evita errores; por tanto, conviene estudiarla». Una premisa trae su propia justificación. ¿Qué estructura es?",
+      o: ["Polisilogismo", "Entimema", "Sorites", "Epiquerema"], a: 3,
+      why: "Es un epiquerema: al menos una premisa viene acompañada de la razón que la sostiene." },
+    { q: "Se encadenan dos silogismos completos y la conclusión del primero sirve de premisa en el segundo, sin omitir nada. ¿Qué estructura es?",
+      o: ["Polisilogismo", "Sorites", "Entimema", "Epiquerema"], a: 0,
+      why: "Es un polisilogismo. Si las conclusiones intermedias se omitieran, sería un sorites." },
+    { q: "«No puede ser buen gobernante: ni siquiera gobierna su propia casa». ¿Qué premisa falta para que el argumento se sostenga?",
+      o: ["Que todo gobernante tiene casa", "Que quien no puede con lo menor tampoco puede con lo mayor", "Que la casa es más pequeña que el país", "Ninguna: el argumento está completo"], a: 1,
+      why: "El entimema supone que quien no puede con lo menor (su casa) tampoco podrá con lo mayor (un país); esa es la premisa no dicha." },
+    { q: "En un sorites, ¿qué es lo que se omite?",
+      o: ["La primera premisa", "La conclusión final", "Las conclusiones intermedias", "El término medio"], a: 2,
+      why: "Se omiten las conclusiones intermedias; solo se enuncia la conclusión final de la cadena." },
+    { q: "«Debes entregar el trabajo, porque es tu obligación, y cumplir las obligaciones es lo justo». La justificación agregada a la premisa indica que es un…",
+      o: ["Entimema", "Epiquerema", "Sorites", "Polisilogismo"], a: 1,
+      why: "Epiquerema: la premisa «es tu obligación» viene justificada por «cumplir las obligaciones es lo justo»." },
+    { q: "¿Cuál es la diferencia entre polisilogismo y sorites?",
+      o: ["El sorites es siempre inválido", "El polisilogismo usa disyunciones", "No hay diferencia", "En el polisilogismo las conclusiones intermedias se enuncian; en el sorites se omiten"], a: 3,
+      why: "Ambos encadenan silogismos; el sorites abrevia la cadena omitiendo las conclusiones intermedias." }
+  ]
+},
+{
+  title: "Silogismo hipotético",
+  scope: "Antecedente y consecuente, Modus ponens, Modus tollens, la cadena hipotética y sus falacias.",
+  questions: [
+    { q: "«Si llueve, la calle se moja. Llueve. Por tanto, la calle se moja». ¿Qué regla se aplicó?",
+      o: ["Modus tollens", "Modus ponens", "Silogismo disyuntivo", "Afirmación del consecuente"], a: 1,
+      why: "Modus ponens: de p → q y p se concluye q. Se afirma el antecedente y se obtiene el consecuente." },
+    { q: "«Si el fusible se fundió, no hay luz. Hay luz. Por tanto, el fusible no se fundió». ¿Qué regla se aplicó?",
+      o: ["Modus ponens", "Negación del antecedente", "Modus tollens", "Modus tollendo ponens"], a: 2,
+      why: "Modus tollens: de p → q y ¬q se concluye ¬p. Se niega el consecuente y se obtiene la negación del antecedente." },
+    { q: "De «p → q» y «q → r», ¿qué se concluye por silogismo hipotético?",
+      o: ["r → p", "p ∧ r", "¬p → ¬r", "p → r"], a: 3,
+      why: "El silogismo hipotético encadena condicionales: p → q y q → r dan p → r." },
+    { q: "«Si estudias, apruebas. Aprobaste. Por tanto, estudiaste». ¿Cómo se llama este error?",
+      o: ["Afirmación del consecuente", "Modus ponens", "Negación del antecedente", "Modus tollens"], a: 0,
+      why: "Es la falacia de afirmación del consecuente: pudiste aprobar por otra razón. De p → q y q no se sigue p." },
+    { q: "«Si estudias, apruebas. No estudiaste. Por tanto, no aprobaste». ¿Cómo se llama este error?",
+      o: ["Modus tollens", "Afirmación del consecuente", "Negación del antecedente", "Silogismo hipotético"], a: 2,
+      why: "Es la falacia de negación del antecedente: de p → q y ¬p no se sigue ¬q; podrías aprobar por otro camino." },
+    { q: "En «Si hay oxígeno, hay combustión», ¿cuál es el antecedente?",
+      o: ["Hay combustión", "Hay oxígeno", "Si", "Ninguno: es una disyunción"], a: 1,
+      why: "El antecedente es la proposición que sigue al «si»: «hay oxígeno». El consecuente es «hay combustión»." },
+    { q: "¿Cuál proposición es equivalente a p → q?",
+      o: ["q → p", "¬p → ¬q", "¬q → ¬p", "p ∧ ¬q"], a: 2,
+      why: "La contrapositiva ¬q → ¬p es equivalente a p → q. La conversa q → p y la inversa ¬p → ¬q no lo son." },
+    { q: "«Si se calienta el metal, se dilata. Si se dilata, no cabe en el molde. Se calentó el metal». ¿Qué se puede concluir?",
+      o: ["No cabe en el molde", "Cabe en el molde", "No se dilata", "No se puede concluir nada"], a: 0,
+      why: "Por silogismo hipotético, «si se calienta, no cabe en el molde»; y como se calentó, por Modus ponens se concluye que no cabe en el molde." }
+  ]
+},
+{
+  title: "Silogismo disyuntivo",
+  scope: "Disyunción inclusiva ∨ y exclusiva ⊕; Modus tollendo ponens y Modus ponendo tollens.",
+  questions: [
+    { q: "De «p ∨ q» y «¬p», ¿qué se concluye?",
+      o: ["¬q", "p", "q", "Nada"], a: 2,
+      why: "Por Modus tollendo ponens: si vale p o q y se niega p, queda q." },
+    { q: "De «p ⊕ q» y «p», ¿qué se concluye?",
+      o: ["q", "¬q", "¬p", "Nada"], a: 1,
+      why: "Por Modus ponendo tollens: la disyunción exclusiva no admite ambos, así que si vale p, no vale q." },
+    { q: "¿Cuál es la diferencia entre p ∨ q y p ⊕ q?",
+      o: ["No hay diferencia", "p ∨ q exige que ambas sean verdaderas", "p ⊕ q es verdadera cuando ambas son falsas", "p ∨ q admite que ambas sean verdaderas; p ⊕ q lo excluye"], a: 3,
+      why: "La disyunción inclusiva ∨ admite los dos casos a la vez; la exclusiva ⊕ es verdadera solo cuando exactamente uno de los dos es verdadero." },
+    { q: "De «p ∨ q» y «p», ¿se puede concluir ¬q?",
+      o: ["Sí, por Modus ponendo tollens", "No: en la disyunción inclusiva ambas pueden ser verdaderas", "Sí, por Modus tollendo ponens", "Solo si q es falsa"], a: 1,
+      why: "No se puede: con ∨ inclusiva, p y q pueden valer a la vez. El Modus ponendo tollens solo es válido con la disyunción exclusiva ⊕." },
+    { q: "«El examen es el lunes o el martes, pero no ambos días. No es el lunes». ¿Qué se concluye y con qué regla?",
+      o: ["Es el martes, por Modus tollendo ponens", "Es el martes, por Modus ponens", "No se puede concluir nada", "Es el lunes, por Modus ponendo tollens"], a: 0,
+      why: "Al negar uno de los disyuntos se afirma el otro: Modus tollendo ponens." },
+    { q: "Si p es verdadera y q también es verdadera, ¿qué valor tiene p ⊕ q?",
+      o: ["Verdadero", "Depende del contexto", "Falso", "No se puede saber"], a: 2,
+      why: "Falso: la disyunción exclusiva exige exactamente un disyunto verdadero; si ambos lo son, p ⊕ q es falsa. En cambio p ∨ q sería verdadera." },
+    { q: "¿Qué símbolo representa la disyunción exclusiva?",
+      o: ["∨", "∧", "→", "⊕"], a: 3,
+      why: "La disyunción exclusiva se representa con ⊕; ∨ es la inclusiva." },
+    { q: "«O está en la biblioteca o está en el laboratorio, pero no en ambos lugares. Está en la biblioteca». ¿Qué se concluye y con qué regla?",
+      o: ["Está en el laboratorio, por Modus tollendo ponens", "No está en el laboratorio, por Modus ponendo tollens", "Está en ambos lugares", "No se puede concluir nada"], a: 1,
+      why: "Es una disyunción exclusiva: al afirmar un disyunto se niega el otro. Modus ponendo tollens." }
+  ]
+},
+{
+  title: "Conectores lógicos",
+  scope: "Negación, conjunción, disyunción, condicional y bicondicional: símbolo, lectura y formalización.",
+  questions: [
+    { q: "Sea p = «estudia» y q = «aprueba». ¿Cómo se formaliza «Estudia y aprueba»?",
+      o: ["p ∨ q", "p → q", "p ∧ q", "¬p ∧ q"], a: 2,
+      why: "La conjunción se representa con ∧: p ∧ q." },
+    { q: "Sea p = «el examen es el lunes». ¿Cómo se formaliza «No es cierto que el examen sea el lunes»?",
+      o: ["¬p", "p → ¬p", "¬¬p", "p ⊕ ¬p"], a: 0,
+      why: "«No es cierto que…» niega la proposición completa: ¬p." },
+    { q: "¿Cómo se lee p ↔ q?",
+      o: ["Si p, entonces q", "p si y solo si q", "p o q, pero no ambos", "No p y q"], a: 1,
+      why: "El bicondicional ↔ se lee «p si y solo si q»: p y q tienen siempre el mismo valor de verdad." },
+    { q: "Sea p = «llueve» y q = «llevo paraguas». «Solo si llueve llevo paraguas» se formaliza como…",
+      o: ["p → q", "q → p", "p ∧ q", "q ∧ p"], a: 1,
+      why: "«Solo si» introduce la condición necesaria: llevar paraguas (q) exige que llueva (p), es decir, q → p." },
+    { q: "En la fórmula ¬(p ∧ q) → r, ¿cuál es el conector principal?",
+      o: ["La negación ¬", "La conjunción ∧", "El condicional →", "No tiene conector principal"], a: 2,
+      why: "El conector principal es el que une las dos partes mayores de la fórmula: ¬(p ∧ q) y r, unidas por →." },
+    { q: "¿Cuál es la diferencia entre ¬p ∧ q y ¬(p ∧ q)?",
+      o: ["Ninguna: significan lo mismo", "En la primera la negación afecta solo a p; en la segunda, a toda la conjunción", "La primera es una disyunción", "La segunda no es una fórmula válida"], a: 1,
+      why: "Sin paréntesis, ¬ afecta solo a p: (¬p) ∧ q. Con paréntesis, ¬(p ∧ q) niega la conjunción completa." },
+    { q: "¿Qué conector exige que las dos proposiciones sean verdaderas para que el resultado sea verdadero?",
+      o: ["La disyunción ∨", "El condicional →", "La conjunción ∧", "La negación ¬"], a: 2,
+      why: "La conjunción p ∧ q solo es verdadera cuando p y q son ambas verdaderas." },
+    { q: "Sea p = «hay clases» y q = «hay examen». ¿Cómo se formaliza «Si hay clases, entonces hay examen»?",
+      o: ["q → p", "p ∧ q", "p ↔ q", "p → q"], a: 3,
+      why: "El condicional se escribe antecedente → consecuente: p → q." }
+  ]
+},
+{
+  title: "Tablas de verdad",
+  scope: "Valores de cada conector; tautología, contradicción y contingencia.",
+  questions: [
+    { q: "¿Cuántas filas tiene la tabla de verdad de una fórmula con tres proposiciones simples distintas?",
+      o: ["4", "6", "8", "9"], a: 2,
+      why: "Con n proposiciones hay 2ⁿ filas: con tres, 2³ = 8 combinaciones de valores." },
+    { q: "p ∧ q es verdadera únicamente cuando…",
+      o: ["p es verdadera", "Ambas son verdaderas", "Al menos una es verdadera", "Ambas son falsas"], a: 1,
+      why: "La conjunción solo es verdadera en la fila en que p y q son ambas verdaderas." },
+    { q: "p → q es falsa únicamente cuando…",
+      o: ["p es falsa y q es verdadera", "Ambas son falsas", "p es verdadera y q es falsa", "Ambas son verdaderas"], a: 2,
+      why: "El condicional solo es falso con antecedente verdadero y consecuente falso: V → F." },
+    { q: "Una fórmula que es verdadera en todas las filas de su tabla es una…",
+      o: ["Contradicción", "Contingencia", "Tautología", "Proposición simple"], a: 2,
+      why: "Tautología: verdadera en todos los casos posibles, como p ∨ ¬p." },
+    { q: "¿Cuál de estas fórmulas es una contradicción?",
+      o: ["p ∨ ¬p", "p ∧ ¬p", "p → p", "p ∨ q"], a: 1,
+      why: "p ∧ ¬p es falsa en todas las filas: p y su negación no pueden ser verdaderas a la vez." },
+    { q: "Una fórmula que es verdadera en unas filas y falsa en otras es una…",
+      o: ["Tautología", "Contradicción", "Contingencia", "Equivalencia"], a: 2,
+      why: "Contingencia: su valor depende de los valores de las proposiciones simples, como ocurre con p → q." },
+    { q: "Si p es verdadera y q es falsa, ¿qué valor tiene ¬q → p?",
+      o: ["Falso", "Verdadero", "No se puede determinar", "Depende de r"], a: 1,
+      why: "¬q es verdadera (q es falsa) y p es verdadera: V → V es verdadero." },
+    { q: "p ↔ q es verdadera cuando…",
+      o: ["p es verdadera", "Ambas son verdaderas", "Ambas tienen el mismo valor de verdad", "Tienen valores distintos"], a: 2,
+      why: "El bicondicional es verdadero cuando p y q coinciden en valor: ambas verdaderas o ambas falsas." }
+  ]
+},
+{
+  title: "Reglas de inferencia y demostraciones formales",
+  scope: "Justificar cada paso: Modus ponens, Modus tollens, tollendo y ponendo, silogismo hipotético, conjunción, simplificación y ley de adhesión.",
+  questions: [
+    { q: "En una demostración tienes p → q y p, y escribes q. ¿Qué regla justifica ese paso?",
+      form: "p → q,  p  ⊢  q",
+      o: ["Modus tollens", "Modus ponens", "Simplificación", "Ley de adhesión"], a: 1,
+      why: "Modus ponens: del condicional y su antecedente se obtiene el consecuente." },
+    { q: "En una demostración tienes p → q y ¬q, y escribes ¬p. ¿Qué regla justifica ese paso?",
+      form: "p → q,  ¬q  ⊢  ¬p",
+      o: ["Modus ponens", "Modus tollendo ponens", "Modus tollens", "Conjunción"], a: 2,
+      why: "Modus tollens: del condicional y la negación del consecuente se obtiene la negación del antecedente." },
+    { q: "En una demostración tienes p ∨ q y ¬p, y escribes q. ¿Qué regla justifica ese paso?",
+      form: "p ∨ q,  ¬p  ⊢  q",
+      o: ["Modus tollendo ponens", "Modus ponendo tollens", "Silogismo hipotético", "Simplificación"], a: 0,
+      why: "Modus tollendo ponens: negado un disyunto, se afirma el otro." },
+    { q: "En una demostración tienes p ⊕ q y p, y escribes ¬q. ¿Qué regla justifica ese paso?",
+      form: "p ⊕ q,  p  ⊢  ¬q",
+      o: ["Modus tollendo ponens", "Ley de adhesión", "Modus ponens", "Modus ponendo tollens"], a: 3,
+      why: "Modus ponendo tollens: en la disyunción exclusiva, afirmado un disyunto se niega el otro." },
+    { q: "En una demostración tienes p → q y q → r, y escribes p → r. ¿Qué regla justifica ese paso?",
+      form: "p → q,  q → r  ⊢  p → r",
+      o: ["Conjunción", "Silogismo hipotético", "Modus tollens", "Simplificación"], a: 1,
+      why: "Silogismo hipotético: encadena dos condicionales donde el consecuente del primero es el antecedente del segundo." },
+    { q: "En una demostración tienes p y q por separado, y escribes p ∧ q. ¿Qué regla justifica ese paso?",
+      form: "p,  q  ⊢  p ∧ q",
+      o: ["Simplificación", "Ley de adhesión", "Conjunción", "Modus ponens"], a: 2,
+      why: "Conjunción: de dos proposiciones ya establecidas se forma su conjunción." },
+    { q: "En una demostración tienes p ∧ q, y escribes p. ¿Qué regla justifica ese paso?",
+      form: "p ∧ q  ⊢  p",
+      o: ["Conjunción", "Modus tollendo ponens", "Ley de adhesión", "Simplificación"], a: 3,
+      why: "Simplificación: de una conjunción se puede obtener cualquiera de sus miembros." },
+    { q: "En una demostración tienes p, y escribes p ∨ q. ¿Qué regla justifica ese paso?",
+      form: "p  ⊢  p ∨ q",
+      o: ["Ley de adhesión", "Simplificación", "Modus ponendo tollens", "Conjunción"], a: 0,
+      why: "Ley de adhesión: de una proposición verdadera se puede formar su disyunción con cualquier otra, porque p ∨ q ya es verdadera por p." }
+  ]
+}
+];
+
+var CASES = [];
+
+/* Tema 1 · Tipos de proposiciones y silogismo categórico */
+CASES.push([
+{
+  title: "El diccionario de la biblioteca",
+  situation: "En la biblioteca de la escuela se discute si un diccionario puede llevarse a casa. La encargada argumenta:\n«Todo libro de consulta es material que no sale de la biblioteca. Todo diccionario es libro de consulta. Por tanto, todo diccionario es material que no sale de la biblioteca».",
+  goal: "Meta: analizar el silogismo y decidir si la conclusión se sigue de las premisas.",
+  steps: [
+    { type:"choice", prompt:"Clasifica la primera premisa: «Todo libro de consulta es material que no sale de la biblioteca».",
+      options:["A: universal afirmativa","E: universal negativa","I: particular afirmativa","O: particular negativa"], answer:0,
+      why:"Habla de todos los libros de consulta y afirma el predicado: es una proposición A.",
+      wrongWhy:"Revisa dos cosas: la cantidad («todo» es universal) y la cualidad (se afirma el predicado, no se niega).",
+      work:"Premisa mayor: A (universal afirmativa)" },
+    { type:"build", prompt:"Construye el término medio, es decir, el término que aparece en las dos premisas y no en la conclusión.",
+      tokens:["diccionario","libro","de","consulta","material","biblioteca"], target:["libro","de","consulta"],
+      why:"«Libro de consulta» enlaza a «diccionario» con «material que no sale de la biblioteca» y desaparece en la conclusión.",
+      wrongWhy:"Busca el término repetido en ambas premisas. «Diccionario» y «material…» son los términos de la conclusión.",
+      work:"Término medio: libro de consulta" },
+    { type:"choice", prompt:"¿El término medio está distribuido en alguna premisa?",
+      options:["No: es predicado de una A y sujeto de otra A","Sí: es sujeto de la primera premisa, una proposición A","Sí: aparece dos veces","No se puede saber"],
+      answer:1,
+      why:"En la primera premisa, «libro de consulta» es sujeto de una A, y el sujeto de una universal está distribuido. El enlace entre los términos es completo.",
+      wrongWhy:"Aparecer dos veces no basta. Pregunta por su función: en «Todo libro de consulta es…» es sujeto de una proposición universal.",
+      work:"Término medio distribuido: sí, como sujeto de la premisa mayor" },
+    { type:"build", prompt:"Construye la conclusión que se sigue de las premisas.",
+      tokens:["Todo","diccionario","es","material","que","no","sale","de","la","biblioteca","Algunos","libro"],
+      target:["Todo","diccionario","es","material","que","no","sale","de","la","biblioteca"],
+      why:"Si todo diccionario está dentro de los libros de consulta y estos están dentro del material que no sale, todo diccionario queda dentro de ese material.",
+      wrongWhy:"La conclusión une el sujeto de la segunda premisa («diccionario») con el predicado de la primera, conservando la cantidad universal.",
+      work:"Conclusión: todo diccionario es material que no sale de la biblioteca" },
+    { type:"choice", prompt:"¿Cómo es el silogismo?",
+      options:["Válido: es el modo Barbara (AAA)","Inválido: el término medio no está distribuido","Inválido: tiene cuatro términos","Válido solo si la conclusión es verdadera"],
+      answer:0,
+      why:"Tres proposiciones A, término medio distribuido y conclusión universal afirmativa: Barbara. La validez depende de la forma, no de que la conclusión resulte verdadera en los hechos.",
+      wrongWhy:"Revisa lo ya construido: tres proposiciones A, tres términos y término medio distribuido. La verdad de la conclusión no decide la validez.",
+      work:"Veredicto: silogismo válido (Barbara, AAA)" }
+  ],
+  conclusion:"El argumento es válido: aceptadas las premisas, la conclusión no puede ser falsa. Otra discusión distinta sería si las premisas son verdaderas, por ejemplo si en esa biblioteca de verdad ningún libro de consulta puede salir."
+},
+{
+  title: "Los avisos del grupo de mensajes",
+  situation: "En el grupo de mensajes del salón, alguien escribe:\n«Algunos mensajes del grupo son avisos. Algunos avisos son urgentes. Por tanto, algunos mensajes del grupo son urgentes».\nOtro alumno responde que eso no se sigue. Trabaja el caso para decidir quién tiene razón.",
+  goal: "Meta: clasificar las premisas, revisar el término medio y dictaminar.",
+  steps: [
+    { type:"choice", prompt:"Clasifica las dos premisas.",
+      options:["Ambas son I: particulares afirmativas","Ambas son A: universales afirmativas","La primera es I y la segunda es O","La primera es A y la segunda es I"],
+      answer:0,
+      why:"Las dos hablan de «algunos» y afirman el predicado: son proposiciones I.",
+      wrongWhy:"«Algunos» marca cantidad particular en las dos, y en ninguna se niega el predicado.",
+      work:"Premisas: I e I (particulares afirmativas)" },
+    { type:"build", prompt:"Construye el término medio.",
+      tokens:["mensajes","avisos","urgentes","grupo"], target:["avisos"],
+      why:"«Avisos» aparece en las dos premisas y no en la conclusión.",
+      wrongWhy:"El término medio es el que se repite en las premisas: no es «mensajes» ni «urgentes», que forman la conclusión.",
+      work:"Término medio: avisos" },
+    { type:"choice", prompt:"En «Algunos mensajes son avisos» y «Algunos avisos son urgentes», ¿el término medio está distribuido?",
+      options:["Sí, en las dos premisas","Sí, solo en la segunda","No: en la primera es predicado de una I y en la segunda es sujeto de una I","No hace falta que esté distribuido"],
+      answer:2,
+      why:"El predicado de una afirmativa no está distribuido y el sujeto de una particular tampoco. Nada garantiza que los avisos de la primera premisa sean los mismos avisos urgentes de la segunda.",
+      wrongWhy:"En una I ni el sujeto ni el predicado están distribuidos. Revisa qué función cumple «avisos» en cada premisa.",
+      work:"Término medio distribuido: no, en ninguna premisa" },
+    { type:"choice", prompt:"¿Qué se sigue de las premisas?",
+      options:["La conclusión se sigue: algunos mensajes son urgentes","No se sigue ninguna conclusión: dos premisas particulares no concluyen","Se sigue la contradictoria de la conclusión","Se sigue que ningún mensaje es urgente"],
+      answer:1,
+      why:"De dos premisas particulares no se sigue conclusión alguna. Puede ocurrir que los avisos que llegan al grupo no sean los urgentes, y las premisas seguirían siendo verdaderas.",
+      wrongWhy:"Que la conclusión pueda ser verdadera no basta: debe ser imposible que las premisas sean verdaderas y ella falsa. Aquí sí es posible.",
+      work:"Veredicto: inválido; de dos particulares no se sigue conclusión" }
+  ],
+  conclusion:"Tiene razón quien objeta. El defecto no está en el tema del que se habla, sino en la forma: con dos premisas particulares, el término medio nunca queda distribuido y los dos extremos pueden no tocarse."
+},
+{
+  title: "Los premios de la cocina",
+  situation: "En casa se discute si el perro puede comer unos premios guardados en la cocina. El argumento es:\n«Ningún alimento con chocolate es apto para perros. Algunos premios de la cocina son alimentos con chocolate. Por tanto, algunos premios de la cocina no son aptos para perros».",
+  goal: "Meta: analizar el silogismo completo y dictaminar su validez.",
+  steps: [
+    { type:"choice", prompt:"Clasifica la primera premisa: «Ningún alimento con chocolate es apto para perros».",
+      options:["A: universal afirmativa","E: universal negativa","I: particular afirmativa","O: particular negativa"], answer:1,
+      why:"«Ningún» abarca a todos los alimentos con chocolate y niega el predicado: es una proposición E.",
+      wrongWhy:"«Ningún» es cantidad universal, como «todo», pero con cualidad negativa.",
+      work:"Premisa mayor: E (universal negativa)" },
+    { type:"choice", prompt:"Clasifica la segunda premisa: «Algunos premios de la cocina son alimentos con chocolate».",
+      options:["A: universal afirmativa","E: universal negativa","I: particular afirmativa","O: particular negativa"], answer:2,
+      why:"Habla de algunos premios y afirma el predicado: es una proposición I.",
+      wrongWhy:"«Algunos» es particular y el predicado se afirma, no se niega.",
+      work:"Premisa menor: I (particular afirmativa)" },
+    { type:"build", prompt:"Construye el término medio.",
+      tokens:["premios","alimentos","con","chocolate","perros","cocina"], target:["alimentos","con","chocolate"],
+      why:"«Alimentos con chocolate» aparece en las dos premisas y no en la conclusión.",
+      wrongWhy:"Busca el término repetido en las premisas. «Premios» y «aptos para perros» forman la conclusión.",
+      work:"Término medio: alimentos con chocolate" },
+    { type:"build", prompt:"Construye la conclusión que se sigue.",
+      tokens:["Algunos","premios","de","la","cocina","no","son","aptos","para","perros","Todos","chocolate"],
+      target:["Algunos","premios","de","la","cocina","no","son","aptos","para","perros"],
+      why:"La conclusión es particular, como la premisa menor, y negativa, como la mayor: una proposición O.",
+      wrongWhy:"La conclusión conserva la cantidad de la premisa particular y la cualidad negativa de la universal.",
+      work:"Conclusión: algunos premios de la cocina no son aptos para perros (O)" },
+    { type:"choice", prompt:"¿El silogismo es válido?",
+      options:["No: una premisa es negativa","Sí: EIO, con el término medio distribuido en la premisa mayor","No: la conclusión es particular","Sí, pero solo porque la conclusión es verdadera"],
+      answer:1,
+      why:"Es el modo Ferio (EIO): el término medio es sujeto de la E, donde está distribuido, y la conclusión O respeta cantidad y cualidad de las premisas.",
+      wrongWhy:"Una premisa negativa no invalida por sí sola; exige conclusión negativa, y aquí la hay. Revisa la distribución del término medio en la E.",
+      work:"Veredicto: silogismo válido (Ferio, EIO)" }
+  ],
+  conclusion:"El argumento es válido. Observa el contraste con el caso anterior: aquí una premisa es universal, y eso basta para distribuir el término medio y sostener la conclusión."
+}
+]);
+
+/* Tema 2 · Estructuras argumentativas */
+CASES.push([
+{
+  title: "No le prestes la bicicleta",
+  situation: "Tu hermano quiere prestarle la bicicleta a un amigo. Tu madre interviene:\n«No le prestes la bicicleta a Luis: la última vez te la devolvió ponchada».\nEl argumento funciona en la conversación, pero no está completo. Reconstrúyelo.",
+  goal: "Meta: identificar la conclusión, producir la premisa que falta y nombrar la estructura.",
+  steps: [
+    { type:"choice", prompt:"¿Cuál es la conclusión del argumento?",
+      options:["La última vez devolvió la bicicleta ponchada","No le prestes la bicicleta a Luis","Luis es descuidado","La bicicleta está ponchada"],
+      answer:1,
+      why:"La conclusión es lo que se quiere establecer: que no se le preste la bicicleta. Lo demás es la razón ofrecida.",
+      wrongWhy:"Pregunta qué se quiere que el oyente acepte o haga. La razón dada es el antecedente de la bicicleta ponchada.",
+      work:"Conclusión: no le prestes la bicicleta a Luis" },
+    { type:"build", prompt:"Construye la premisa que el argumento da por supuesta y no enuncia.",
+      tokens:["A","quien","devuelve","dañado","lo","prestado","no","se","le","vuelve","a","prestar","Luis","siempre","rompe","todo"],
+      target:["A","quien","devuelve","dañado","lo","prestado","no","se","le","vuelve","a","prestar"],
+      why:"Esa premisa general conecta el hecho pasado con la conclusión. Sin ella, del antecedente no se sigue la recomendación.",
+      wrongWhy:"La premisa omitida no repite el hecho: es la regla general que lo conecta con la conclusión.",
+      work:"Premisa omitida: a quien devuelve dañado lo prestado no se le vuelve a prestar" },
+    { type:"choice", prompt:"Un argumento al que le falta una premisa que se da por supuesta es un…",
+      options:["Sorites","Epiquerema","Entimema","Polisilogismo"], answer:2,
+      why:"Es un entimema: una premisa se omite porque se supone conocida o aceptada por el oyente.",
+      wrongWhy:"No hay cadena de silogismos ni premisa justificada: lo característico es la premisa que no se dice.",
+      work:"Estructura: entimema" },
+    { type:"choice", prompt:"Ya reconstruido, ¿el argumento garantiza la conclusión?",
+      options:["Sí: es deductivamente válido","No necesariamente: la premisa general admite excepciones, por ejemplo un accidente sin culpa","Sí, porque la premisa omitida es verdadera","No, porque falta la conclusión"],
+      answer:1,
+      why:"La reconstrucción muestra dónde se puede discutir: si la ponchadura fue un accidente, la regla general quizá no deba aplicarse. El entimema esconde ese punto débil.",
+      wrongWhy:"Reconstruir no es lo mismo que validar. Examina si la premisa general vale sin excepción.",
+      work:"Valoración: la fuerza del argumento depende de la premisa omitida" }
+  ],
+  conclusion:"El entimema es la forma habitual de argumentar en la vida diaria. Reconstruirlo no lo refuta, pero deja a la vista la premisa que habría que defender si alguien la pusiera en duda."
+},
+{
+  title: "La cadena del taller de lectura",
+  situation: "La coordinadora del taller de lectura presenta así su plan:\n«Todo alumno que practica la lectura en voz alta mejora su comprensión. Todo el que mejora su comprensión sigue mejor las clases. Todo el que sigue mejor las clases entrega trabajos más completos. Por tanto, todo alumno que practica la lectura en voz alta entrega trabajos más completos».\nEntre las premisas y la conclusión faltan eslabones. Prodúcelos.",
+  goal: "Meta: reconstruir las conclusiones intermedias omitidas y nombrar la estructura.",
+  steps: [
+    { type:"build", prompt:"Construye la primera conclusión intermedia, la que se sigue de las dos primeras premisas.",
+      tokens:["Todo","alumno","que","practica","la","lectura","en","voz","alta","sigue","mejor","las","clases","comprensión","trabajos"],
+      target:["Todo","alumno","que","practica","la","lectura","en","voz","alta","sigue","mejor","las","clases"],
+      why:"«Mejora su comprensión» es el término medio entre practicar la lectura y seguir mejor las clases; al eliminarlo queda esta conclusión.",
+      wrongWhy:"Une el sujeto de la primera premisa con el predicado de la segunda, eliminando el término medio repetido.",
+      work:"Conclusión intermedia 1: todo alumno que practica la lectura en voz alta sigue mejor las clases" },
+    { type:"build", prompt:"Construye la segunda conclusión intermedia, usando la anterior y la tercera premisa.",
+      tokens:["Todo","alumno","que","practica","la","lectura","en","voz","alta","entrega","trabajos","más","completos","clases","comprensión"],
+      target:["Todo","alumno","que","practica","la","lectura","en","voz","alta","entrega","trabajos","más","completos"],
+      why:"Ahora el término medio es «sigue mejor las clases». Al eliminarlo se obtiene la conclusión final del argumento.",
+      wrongWhy:"La segunda conclusión une «alumno que practica…» con el predicado de la última premisa.",
+      work:"Conclusión intermedia 2: todo alumno que practica la lectura en voz alta entrega trabajos más completos" },
+    { type:"choice", prompt:"Una cadena de silogismos en la que solo se enuncia la conclusión final es un…",
+      options:["Entimema","Sorites","Epiquerema","Silogismo disyuntivo"], answer:1,
+      why:"Es un sorites: las conclusiones intermedias se omiten y solo aparece la final.",
+      wrongWhy:"Lo omitido aquí no es una premisa, sino las conclusiones intermedias de la cadena.",
+      work:"Estructura: sorites" },
+    { type:"choice", prompt:"Si se enunciaran también las conclusiones intermedias que construiste, la estructura sería un…",
+      options:["Entimema","Epiquerema","Polisilogismo","Sorites de todos modos"], answer:2,
+      why:"Con las conclusiones intermedias enunciadas, cada una sirve de premisa en el silogismo siguiente: eso es un polisilogismo. El sorites es su forma abreviada.",
+      wrongWhy:"La diferencia está en si las conclusiones intermedias se dicen o se omiten.",
+      work:"Despliegue completo: polisilogismo" }
+  ],
+  conclusion:"El sorites abrevia una cadena que, desplegada, es un polisilogismo. Reconstruir los eslabones permite revisar cada paso: la cadena vale lo que valga su eslabón más débil."
+},
+{
+  title: "Revisar el inventario hoy",
+  situation: "En una papelería, la encargada dice al equipo:\n«Debemos revisar el inventario hoy, porque el proveedor llega mañana, y si el proveedor llega sin que sepamos qué falta, pediremos mercancía de más. Por tanto, conviene dejar el pedido listo esta tarde».\nUna de las premisas trae su propia justificación. Sepárala.",
+  goal: "Meta: distinguir premisa, justificación y conclusión, y nombrar la estructura.",
+  steps: [
+    { type:"choice", prompt:"¿Cuál es la conclusión final del argumento?",
+      options:["El proveedor llega mañana","Debemos revisar el inventario hoy","Conviene dejar el pedido listo esta tarde","Pediremos mercancía de más"],
+      answer:2,
+      why:"«Por tanto» introduce la conclusión final: dejar el pedido listo esta tarde.",
+      wrongWhy:"Busca el marcador de conclusión. Las demás proposiciones son razones que conducen a ella.",
+      work:"Conclusión: conviene dejar el pedido listo esta tarde" },
+    { type:"choice", prompt:"¿Qué premisa viene acompañada de la razón que la sostiene?",
+      options:["«El proveedor llega mañana»","«Debemos revisar el inventario hoy», justificada por la llegada del proveedor y el riesgo de pedir de más","«Conviene dejar el pedido listo»","Ninguna trae justificación"],
+      answer:1,
+      why:"La obligación de revisar hoy no se afirma sin más: se justifica con la llegada del proveedor y con lo que pasaría si no se supiera qué falta.",
+      wrongWhy:"Fíjate en qué proposición recibe un «porque». Esa es la premisa justificada.",
+      work:"Premisa justificada: debemos revisar el inventario hoy" },
+    { type:"build", prompt:"Ordena el argumento completo: primero la justificación, después la premisa que sostiene y al final la conclusión.",
+      ordered:true,
+      tokens:["Conviene dejar el pedido listo esta tarde","Debemos revisar el inventario hoy","El proveedor llega mañana y, sin saber qué falta, pediremos mercancía de más"],
+      target:["El proveedor llega mañana y, sin saber qué falta, pediremos mercancía de más","Debemos revisar el inventario hoy","Conviene dejar el pedido listo esta tarde"],
+      why:"Así queda visible la doble capa: la justificación sostiene la premisa, y la premisa sostiene la conclusión.",
+      wrongWhy:"La justificación va primero porque sostiene a la premisa; la conclusión cierra el argumento.",
+      work:"Orden reconstruido: justificación → premisa → conclusión" },
+    { type:"choice", prompt:"Un argumento en el que al menos una premisa trae su justificación es un…",
+      options:["Entimema","Sorites","Polisilogismo","Epiquerema"], answer:3,
+      why:"Es un epiquerema: la premisa no se enuncia sola, sino acompañada de la razón que la respalda.",
+      wrongWhy:"No falta una premisa ni hay cadena abreviada: lo distintivo es la premisa justificada.",
+      work:"Estructura: epiquerema" }
+  ],
+  conclusion:"El epiquerema anticipa la objeción «¿y eso por qué?» y la responde dentro del mismo argumento. Por eso es frecuente cuando se defiende una decisión ante un equipo o una autoridad."
+}
+]);
+
+/* Tema 3 · Silogismo hipotético */
+CASES.push([
+{
+  title: "La práctica de laboratorio",
+  situation: "En la práctica de química, la profesora advierte:\n«Si se calienta la mezcla, cambia de color. Si cambia de color, hay que retirarla del fuego. Ya se calentó la mezcla».\nSimboliza con p = se calienta la mezcla, q = cambia de color, r = hay que retirarla del fuego.",
+  goal: "Meta: simbolizar, encadenar los condicionales y derivar lo que hay que hacer.",
+  steps: [
+    { type:"build", prompt:"Simboliza la primera premisa: «Si se calienta la mezcla, cambia de color».",
+      tokens:["p","q","r","→","¬","∧","∨"], target:["p","→","q"],
+      why:"El antecedente es p y el consecuente es q: p → q.",
+      wrongWhy:"Lo que sigue al «si» es el antecedente y va antes de la flecha.",
+      work:"Premisa 1: p → q" },
+    { type:"build", prompt:"Simboliza la segunda premisa: «Si cambia de color, hay que retirarla del fuego».",
+      tokens:["p","q","r","→","¬","∧","∨"], target:["q","→","r"],
+      why:"El antecedente es q y el consecuente es r: q → r.",
+      wrongWhy:"«Cambia de color» es q y funciona como antecedente de esta premisa.",
+      work:"Premisa 2: q → r" },
+    { type:"build", prompt:"Encadena los dos condicionales: construye el condicional que se sigue de p → q y q → r.",
+      tokens:["p","q","r","→","¬"], target:["p","→","r"],
+      why:"Por silogismo hipotético, el consecuente del primero es el antecedente del segundo y la cadena da p → r.",
+      wrongWhy:"La cadena conserva el primer antecedente y el último consecuente; el término repetido, q, desaparece.",
+      work:"Cadena: p → r (silogismo hipotético)" },
+    { type:"build", prompt:"Ya se calentó la mezcla, es decir, p es verdadera. Construye la conclusión.",
+      tokens:["p","q","r","¬","→"], target:["r"],
+      why:"De p → r y p se obtiene r por Modus ponens: hay que retirarla del fuego.",
+      wrongWhy:"Afirmado el antecedente de p → r, lo que se obtiene es el consecuente.",
+      work:"Conclusión: r (hay que retirarla del fuego), por Modus ponens" }
+  ],
+  conclusion:"La cadena completa es: si se calienta, hay que retirarla; se calentó; por tanto, hay que retirarla. El silogismo hipotético abrevia el camino y el Modus ponens lo cierra."
+},
+{
+  title: "La impresora de la oficina",
+  situation: "En la oficina, la impresora no imprime y alguien razona:\n«Si la impresora no tuviera papel, marcaría error en la pantalla. No marca error en la pantalla. Por tanto, sí tiene papel».\nSimboliza con p = la impresora no tiene papel, q = marca error en la pantalla.",
+  goal: "Meta: simbolizar el argumento y comprobar la regla aplicada.",
+  steps: [
+    { type:"build", prompt:"Simboliza la premisa condicional.",
+      tokens:["p","q","→","¬","∧"], target:["p","→","q"],
+      why:"Antecedente: no tiene papel (p). Consecuente: marca error (q). La premisa es p → q.",
+      wrongWhy:"La negación ya está incluida en el significado de p; no hace falta agregar ¬.",
+      work:"Premisa: p → q" },
+    { type:"build", prompt:"Simboliza el dato observado: «No marca error en la pantalla».",
+      tokens:["p","q","¬","→"], target:["¬","q"],
+      why:"Se niega el consecuente: ¬q.",
+      wrongWhy:"Lo observado niega q, no p. Revisa qué proposición se está negando.",
+      work:"Dato: ¬q" },
+    { type:"build", prompt:"Construye la conclusión que se sigue de p → q y ¬q.",
+      tokens:["p","q","¬","→"], target:["¬","p"],
+      why:"Negado el consecuente, se niega el antecedente: ¬p, es decir, no es cierto que no tenga papel; sí tiene papel.",
+      wrongWhy:"De p → q y ¬q no se obtiene q ni p: se obtiene la negación del antecedente.",
+      work:"Conclusión: ¬p (sí tiene papel)" },
+    { type:"choice", prompt:"¿Qué regla justificó la conclusión?",
+      options:["Modus ponens","Modus tollens","Negación del antecedente","Afirmación del consecuente"], answer:1,
+      why:"Modus tollens: de p → q y ¬q se concluye ¬p. Es la forma válida de razonar hacia atrás desde el consecuente negado.",
+      wrongWhy:"No se afirmó el antecedente ni el consecuente: se negó el consecuente y se obtuvo la negación del antecedente.",
+      work:"Regla: Modus tollens" }
+  ],
+  conclusion:"El diagnóstico es correcto en su forma: si la falta de papel produjera el aviso y no hay aviso, la falta de papel queda descartada. Habrá que buscar otra causa."
+},
+{
+  title: "El video que cita fuentes",
+  situation: "En redes sociales circula un video de salud. Alguien lo defiende así:\n«Si un video es confiable, cita sus fuentes. Este video cita sus fuentes. Por tanto, este video es confiable».\nSimboliza con p = el video es confiable, q = el video cita sus fuentes.",
+  goal: "Meta: simbolizar, localizar el error y producir una explicación alternativa.",
+  steps: [
+    { type:"build", prompt:"Simboliza las dos premisas, una después de la otra, separadas por una coma.",
+      tokens:["p","q","→",",","¬","∧"], target:["p","→","q",",","q"],
+      why:"Las premisas son p → q y q: se afirma el consecuente del condicional.",
+      wrongWhy:"La segunda premisa afirma q, que es el consecuente, no el antecedente.",
+      work:"Premisas: p → q, q" },
+    { type:"choice", prompt:"De p → q y q, ¿se sigue p?",
+      options:["Sí, por Modus ponens","Sí, por Modus tollens","No: es la falacia de afirmación del consecuente","No: es la falacia de negación del antecedente"],
+      answer:2,
+      why:"El Modus ponens exige afirmar el antecedente p, no el consecuente q. Afirmar q y concluir p es la falacia de afirmación del consecuente.",
+      wrongWhy:"Compara con las formas válidas: Modus ponens afirma p; Modus tollens niega q. Aquí se afirma q.",
+      work:"Error localizado: afirmación del consecuente" },
+    { type:"choice", prompt:"Produce una situación en la que las premisas sean verdaderas y la conclusión falsa.",
+      options:["El video es confiable y cita fuentes","El video no es confiable, pero cita fuentes que no lo respaldan o que leyó mal","El video no cita fuentes","El video es confiable y no cita fuentes"],
+      answer:1,
+      why:"Si el video cita fuentes sin ser confiable, p es falsa y q verdadera: p → q se mantiene verdadera y la conclusión p es falsa. Eso muestra la invalidez.",
+      wrongWhy:"Busca el caso p falsa con q verdadera: es el que separa las premisas de la conclusión.",
+      work:"Contraejemplo: q verdadera con p falsa" },
+    { type:"choice", prompt:"¿Qué puede afirmarse del video con la información dada?",
+      options:["Que es confiable","Que no es confiable","Nada todavía: citar fuentes es compatible con ser o no ser confiable","Que las fuentes son falsas"],
+      answer:2,
+      why:"La información no decide p. Habrá que revisar si las fuentes existen y si de verdad sostienen lo que el video afirma.",
+      wrongWhy:"La falacia no prueba lo contrario: solo muestra que la conclusión no se sigue.",
+      work:"Veredicto: argumento inválido; la conclusión queda sin demostrar" }
+  ],
+  conclusion:"Citar fuentes puede ser una buena señal, pero no garantiza confiabilidad: la condición va en un solo sentido. Confundir la dirección del condicional es el error que este caso entrena a detectar."
+}
+]);
+
+/* Tema 4 · Silogismo disyuntivo */
+CASES.push([
+{
+  title: "El día del examen",
+  situation: "La profesora avisa: «El examen extraordinario será el lunes o el martes, pero no ambos días». Al día siguiente confirma: «No será el lunes».\nSimboliza con p = el examen es el lunes, q = el examen es el martes.",
+  goal: "Meta: simbolizar la disyunción y derivar el día del examen.",
+  steps: [
+    { type:"build", prompt:"Simboliza «el examen será el lunes o el martes, pero no ambos días».",
+      tokens:["p","q","∨","⊕","∧","¬"], target:["p","⊕","q"],
+      why:"«Pero no ambos» excluye que los dos disyuntos sean verdaderos: es la disyunción exclusiva, p ⊕ q.",
+      wrongWhy:"La disyunción inclusiva ∨ admite ambos días; el aviso los excluye expresamente.",
+      work:"Premisa: p ⊕ q" },
+    { type:"build", prompt:"Simboliza el dato: «No será el lunes».",
+      tokens:["p","q","¬","⊕"], target:["¬","p"],
+      why:"Se niega el primer disyunto: ¬p.",
+      wrongWhy:"El dato niega p, el lunes, no q.",
+      work:"Dato: ¬p" },
+    { type:"build", prompt:"Construye la conclusión que se sigue de p ⊕ q y ¬p.",
+      tokens:["p","q","¬","⊕"], target:["q"],
+      why:"Descartado el lunes, queda el martes: q.",
+      wrongWhy:"Negado un disyunto, se afirma el otro.",
+      work:"Conclusión: q (el examen es el martes)" },
+    { type:"choice", prompt:"¿Qué regla justificó la conclusión?",
+      options:["Modus ponendo tollens","Modus tollendo ponens","Modus ponens","Modus tollens"], answer:1,
+      why:"Modus tollendo ponens: negado un disyunto, se afirma el otro. Vale tanto con ∨ como con ⊕.",
+      wrongWhy:"No se afirmó un disyunto para negar el otro; se negó uno para afirmar el otro.",
+      work:"Regla: Modus tollendo ponens" }
+  ],
+  conclusion:"El examen es el martes. Negar un disyunto siempre permite afirmar el otro, porque la disyunción, inclusiva o exclusiva, exige que al menos uno sea verdadero."
+},
+{
+  title: "La beca que cubre dos gastos",
+  situation: "La convocatoria de una beca dice: «El apoyo cubre el transporte o los libros, y puede cubrir ambos si el monto alcanza». A una alumna ya le cubrieron el transporte, y un compañero concluye: «Entonces ya no te cubrirán los libros».\nSimboliza con p = la beca cubre el transporte, q = la beca cubre los libros.",
+  goal: "Meta: simbolizar y decidir si la conclusión del compañero se sigue.",
+  steps: [
+    { type:"build", prompt:"Simboliza «la beca cubre el transporte o los libros, y puede cubrir ambos».",
+      tokens:["p","q","∨","⊕","∧","¬"], target:["p","∨","q"],
+      why:"Como puede cubrir ambos, la disyunción es inclusiva: p ∨ q.",
+      wrongWhy:"La exclusiva ⊕ prohibiría cubrir ambos, y la convocatoria lo permite.",
+      work:"Premisa: p ∨ q (disyunción inclusiva)" },
+    { type:"build", prompt:"Simboliza el dato: «Ya le cubrieron el transporte».",
+      tokens:["p","q","¬","∨"], target:["p"],
+      why:"Se afirma el primer disyunto: p.",
+      wrongWhy:"El dato afirma p sin negación.",
+      work:"Dato: p" },
+    { type:"choice", prompt:"De p ∨ q y p, ¿se sigue ¬q, como concluye el compañero?",
+      options:["Sí, por Modus ponendo tollens","Sí, por Modus tollendo ponens","No: en la disyunción inclusiva ambos disyuntos pueden ser verdaderos","No, porque falta una premisa condicional"],
+      answer:2,
+      why:"El Modus ponendo tollens solo es válido con la disyunción exclusiva. Con ∨, afirmar p deja abierta la posibilidad de q.",
+      wrongWhy:"Revisa el tipo de disyunción: la convocatoria permite ambos gastos, así que p no excluye q.",
+      work:"Error localizado: ponendo tollens aplicado a una disyunción inclusiva" },
+    { type:"choice", prompt:"¿Qué es lo correcto afirmar sobre los libros?",
+      options:["Que no los cubrirán","Que sí los cubrirán","Que pueden cubrirlos o no: la información no lo decide","Que la beca se cancelará"],
+      answer:2,
+      why:"De p ∨ q y p no se sigue ni q ni ¬q. Dependerá del monto, no de la forma del argumento.",
+      wrongWhy:"La invalidez de la conclusión no prueba su contraria: q queda indecidida.",
+      work:"Veredicto: no se sigue ¬q; q queda indecidida" }
+  ],
+  conclusion:"El compañero aplicó a una disyunción inclusiva una regla que solo vale para la exclusiva. Antes de derivar, hay que fijarse en si el «o» del caso admite ambos disyuntos."
+},
+{
+  title: "Los turnos de la tienda",
+  situation: "En una tienda familiar se acuerda: «Ana cubre el turno de la mañana o el de la tarde, pero no ambos». El sábado, Ana cubre el turno de la mañana.\nSimboliza con p = Ana cubre el turno de la mañana, q = Ana cubre el turno de la tarde.",
+  goal: "Meta: simbolizar y derivar qué pasa con el turno de la tarde.",
+  steps: [
+    { type:"build", prompt:"Simboliza el acuerdo: «Ana cubre la mañana o la tarde, pero no ambos turnos».",
+      tokens:["p","q","∨","⊕","¬","∧"], target:["p","⊕","q"],
+      why:"«Pero no ambos» marca la disyunción exclusiva: p ⊕ q.",
+      wrongWhy:"Con ∨ inclusiva podría cubrir los dos turnos, y el acuerdo lo prohíbe.",
+      work:"Premisa: p ⊕ q" },
+    { type:"build", prompt:"Simboliza el dato del sábado.",
+      tokens:["p","q","¬","⊕"], target:["p"],
+      why:"Se afirma el primer disyunto: p.",
+      wrongWhy:"El dato afirma el turno de la mañana, sin negación.",
+      work:"Dato: p" },
+    { type:"build", prompt:"Construye la conclusión que se sigue de p ⊕ q y p.",
+      tokens:["p","q","¬","⊕"], target:["¬","q"],
+      why:"En la disyunción exclusiva no caben ambos: afirmada la mañana, se niega la tarde, ¬q.",
+      wrongWhy:"Aquí sí se puede negar el otro disyunto, porque la disyunción es exclusiva.",
+      work:"Conclusión: ¬q (Ana no cubre el turno de la tarde)" },
+    { type:"choice", prompt:"¿Qué regla justificó la conclusión?",
+      options:["Modus tollendo ponens","Modus ponendo tollens","Silogismo hipotético","Ley de adhesión"], answer:1,
+      why:"Modus ponendo tollens: afirmado un disyunto de una disyunción exclusiva, se niega el otro.",
+      wrongWhy:"No se negó un disyunto para afirmar el otro; se afirmó uno para negar el otro.",
+      work:"Regla: Modus ponendo tollens" }
+  ],
+  conclusion:"Ana no cubre la tarde. Compara con el caso de la beca: la misma maniobra, afirmar un disyunto y negar el otro, es válida aquí e inválida allá. La diferencia está en el tipo de disyunción."
+}
+]);
+
+/* Tema 5 · Conectores lógicos */
+CASES.push([
+{
+  title: "El reglamento del curso",
+  situation: "El reglamento dice: «Si no entregas la tarea y no la justificas, pierdes los puntos de la actividad».\nSimboliza con p = entregas la tarea, q = justificas la falta, r = pierdes los puntos.",
+  goal: "Meta: construir la fórmula completa y evaluarla en un caso concreto.",
+  steps: [
+    { type:"build", prompt:"Construye el antecedente: «no entregas la tarea y no la justificas».",
+      tokens:["p","q","r","¬","∧","∨","(",")"], target:["¬","p","∧","¬","q"],
+      why:"Cada negación afecta a su proposición y la conjunción las une: ¬p ∧ ¬q.",
+      wrongWhy:"Son dos negaciones separadas unidas por «y»: ¬p y ¬q.",
+      work:"Antecedente: ¬p ∧ ¬q" },
+    { type:"build", prompt:"Construye la fórmula completa del reglamento.",
+      tokens:["p","q","r","¬","∧","→","∨","(",")"], target:["(","¬","p","∧","¬","q",")","→","r"],
+      why:"El antecedente completo va entre paréntesis y el condicional lo une con r: (¬p ∧ ¬q) → r.",
+      wrongWhy:"Sin paréntesis, la flecha se uniría solo con ¬q. El antecedente es toda la conjunción.",
+      work:"Fórmula: (¬p ∧ ¬q) → r" },
+    { type:"choice", prompt:"¿Cuál es el conector principal de la fórmula?",
+      options:["La primera negación","La conjunción ∧","El condicional →","La segunda negación"], answer:2,
+      why:"El condicional une las dos partes mayores: el antecedente (¬p ∧ ¬q) y el consecuente r.",
+      wrongWhy:"El conector principal es el último en aplicarse: el que une las partes mayores de la fórmula.",
+      work:"Conector principal: el condicional →" },
+    { type:"choice", prompt:"Una alumna no entregó la tarea, pero sí justificó la falta. ¿El reglamento la obliga a perder los puntos?",
+      options:["Sí: no entregó la tarea","No: el antecedente exige las dos cosas, y la justificación hace falso ¬q, así que el antecedente completo es falso","Sí: justificó tarde","No se puede saber"],
+      answer:1,
+      why:"Con p falsa y q verdadera, ¬p ∧ ¬q es falsa porque ¬q es falsa. Un condicional con antecedente falso no impone el consecuente.",
+      wrongWhy:"La conjunción del antecedente necesita ambos miembros verdaderos. Revisa el valor de ¬q cuando sí justificó.",
+      work:"Aplicación: antecedente falso; no se sigue la pérdida de puntos" }
+  ],
+  conclusion:"La fórmula deja claro lo que la redacción a veces oscurece: la sanción exige las dos condiciones juntas. Simbolizar antes de discutir evita aplicar el reglamento a quien no corresponde."
+},
+{
+  title: "La foto y la ubicación",
+  situation: "Al revisar los ajustes de una red social, alguien afirma: «No es cierto que mi foto sea pública y se vea mi ubicación».\nSimboliza con p = la foto es pública, q = se ve la ubicación.",
+  goal: "Meta: simbolizar la negación completa y distinguirla de una afirmación más fuerte.",
+  steps: [
+    { type:"build", prompt:"Construye primero la conjunción: «la foto es pública y se ve la ubicación».",
+      tokens:["p","q","∧","∨","¬"], target:["p","∧","q"],
+      why:"La conjunción une p y q: p ∧ q.",
+      wrongWhy:"El «y» se simboliza con ∧, sin negaciones todavía.",
+      work:"Conjunción: p ∧ q" },
+    { type:"build", prompt:"Ahora niega la conjunción completa: «No es cierto que…».",
+      tokens:["p","q","∧","¬","(",")","∨"], target:["¬","(","p","∧","q",")"],
+      why:"«No es cierto que» niega todo lo que sigue: ¬(p ∧ q). Los paréntesis marcan el alcance de la negación.",
+      wrongWhy:"La negación no afecta solo a p: afecta a la conjunción entera, y eso exige paréntesis.",
+      work:"Fórmula: ¬(p ∧ q)" },
+    { type:"choice", prompt:"¿La fórmula afirma que la foto no es pública y que tampoco se ve la ubicación?",
+      options:["Sí: eso significa ¬(p ∧ q)","No: solo afirma que no se dan las dos cosas a la vez; una de ellas podría darse","Sí, si la foto es pública","No afirma nada"],
+      answer:1,
+      why:"¬(p ∧ q) es compatible con p verdadera y q falsa, o al revés. Afirmar ambas negaciones sería ¬p ∧ ¬q, que es más fuerte.",
+      wrongWhy:"Negar una conjunción no es negar cada miembro: basta que uno falle.",
+      work:"Alcance: no ambas a la vez; no se niega cada una por separado" },
+    { type:"choice", prompt:"Resulta que la foto sí es pública, pero la ubicación no se ve. ¿La afirmación original es verdadera?",
+      options:["Falsa: la foto es pública","Verdadera: p ∧ q es falsa porque q es falsa, y su negación es verdadera","Falsa: se cumplen las dos","No se puede saber"],
+      answer:1,
+      why:"Con p verdadera y q falsa, la conjunción es falsa y ¬(p ∧ q) resulta verdadera.",
+      wrongWhy:"Evalúa por partes: primero p ∧ q con los valores dados, después su negación.",
+      work:"Evaluación: p verdadera, q falsa → ¬(p ∧ q) verdadera" }
+  ],
+  conclusion:"La diferencia entre ¬(p ∧ q) y ¬p ∧ ¬q es la diferencia entre «no las dos cosas» y «ninguna de las dos». En ajustes de privacidad, confundirlas da una falsa sensación de seguridad."
+},
+{
+  title: "La bicicleta y el dinero",
+  situation: "En una familia se habla de comprar una bicicleta. Se dicen dos cosas distintas:\n1. «Compramos la bicicleta solo si hay dinero».\n2. «Compramos la bicicleta si y solo si hay dinero».\nSimboliza con p = hay dinero, q = compramos la bicicleta.",
+  goal: "Meta: simbolizar ambas frases y mostrar en qué se diferencian.",
+  steps: [
+    { type:"build", prompt:"Simboliza la primera: «Compramos la bicicleta solo si hay dinero».",
+      tokens:["p","q","→","↔","∧","¬"], target:["q","→","p"],
+      why:"«Solo si» introduce la condición necesaria: comprar (q) exige que haya dinero (p). La flecha va de q a p.",
+      wrongWhy:"«Solo si» invierte el orden que sugiere la frase: lo necesario, el dinero, es el consecuente.",
+      work:"Frase 1: q → p" },
+    { type:"build", prompt:"Simboliza la segunda: «Compramos la bicicleta si y solo si hay dinero».",
+      tokens:["p","q","→","↔","∧","¬"], target:["q","↔","p"],
+      why:"«Si y solo si» es el bicondicional: q ↔ p. Comprar y tener dinero se dan siempre juntos.",
+      wrongWhy:"El bicondicional se simboliza con ↔, no con una sola flecha.",
+      work:"Frase 2: q ↔ p" },
+    { type:"choice", prompt:"Supón que hay dinero, pero la familia decide no comprar la bicicleta. ¿Qué pasa con cada frase?",
+      options:["Ambas son falsas","La primera se mantiene verdadera; la segunda es falsa","La primera es falsa; la segunda verdadera","Ambas son verdaderas"],
+      answer:1,
+      why:"Con p verdadera y q falsa, q → p es verdadera (antecedente falso), pero q ↔ p es falsa porque los valores difieren.",
+      wrongWhy:"Evalúa cada fórmula con p verdadera y q falsa. El bicondicional exige valores iguales.",
+      work:"Caso p verdadera, q falsa: q → p verdadera; q ↔ p falsa" },
+    { type:"choice", prompt:"¿Qué promete de más la segunda frase?",
+      options:["Que el dinero es necesario","Que habiendo dinero, seguro se compra la bicicleta","Que no habrá dinero","Que la bicicleta es necesaria"],
+      answer:1,
+      why:"El bicondicional agrega la dirección p → q: si hay dinero, se compra. La primera frase solo pone el dinero como condición necesaria.",
+      wrongWhy:"La primera frase ya dice que el dinero es necesario. Lo que agrega el «si y solo si» es la otra dirección.",
+      work:"Diferencia: el bicondicional también promete la compra si hay dinero" }
+  ],
+  conclusion:"«Solo si» y «si y solo si» se parecen al hablar, pero comprometen cosas distintas. Simbolizarlas muestra exactamente qué se está prometiendo en cada caso."
+}
+]);
+
+/* Tema 6 · Tablas de verdad */
+CASES.push([
+{
+  title: "Comprobar el Modus ponens con una tabla",
+  situation: "Quieres comprobar de una vez por todas que el Modus ponens nunca falla. El argumento es p → q, p, por tanto q. Escrito como una sola fórmula, queda ((p → q) ∧ p) → q.\nConstruye su tabla renglón por renglón: toca cada casilla para cambiar entre V y F, y comprueba cada renglón antes de seguir.",
+  goal: "Meta: construir la tabla completa y clasificar la fórmula.",
+  steps: [
+    { type:"choice", prompt:"¿Cuántos renglones de valores tendrá la tabla?",
+      options:["2","4","6","8"], answer:1,
+      why:"Hay dos proposiciones simples, p y q: 2² = 4 combinaciones.",
+      wrongWhy:"Con n proposiciones simples hay 2ⁿ renglones. Aquí n = 2.",
+      work:"Renglones: 4 (dos proposiciones simples)" },
+    { type:"table", prompt:"Completa la tabla de ((p → q) ∧ p) → q, renglón por renglón.",
+      note:"Primero calcula p → q, después la conjunción con p y al final el condicional completo.",
+      columns:["p","q","p → q","(p → q) ∧ p","((p → q) ∧ p) → q"],
+      rows:[
+        { given:["V","V"], answer:["V","V","V"] },
+        { given:["V","F"], answer:["F","F","V"] },
+        { given:["F","V"], answer:["V","F","V"] },
+        { given:["F","F"], answer:["V","F","V"] }
+      ],
+      why:"La columna final es verdadera en los cuatro renglones: no hay caso en que las premisas sean verdaderas y la conclusión falsa.",
+      wrongWhy:"Revisa las casillas marcadas. Recuerda: el condicional solo es falso con antecedente verdadero y consecuente falso, y la conjunción exige ambos miembros verdaderos.",
+      work:"Tabla completa: columna final V, V, V, V" },
+    { type:"choice", prompt:"Una fórmula verdadera en todos los renglones es una…",
+      options:["Contradicción","Contingencia","Tautología","Equivalencia"], answer:2,
+      why:"Es una tautología: verdadera en todos los casos posibles.",
+      wrongWhy:"Si ningún renglón da falso, no es contingencia ni contradicción.",
+      work:"Clasificación: tautología" },
+    { type:"choice", prompt:"¿Qué demuestra la tabla sobre el Modus ponens?",
+      options:["Que p y q son verdaderas","Que el argumento es válido: premisas verdaderas nunca dan conclusión falsa","Que el argumento es inválido","Solo que la fórmula es larga"],
+      answer:1,
+      why:"La tautología del condicional asociado equivale a la validez del argumento. Por eso el Modus ponens puede usarse sin excepción.",
+      wrongWhy:"La tabla no dice qué valores tienen p y q en los hechos; dice que la forma del argumento nunca lleva de premisas verdaderas a conclusión falsa.",
+      work:"Veredicto: el Modus ponens es una forma válida" }
+  ],
+  conclusion:"La tabla convierte una regla que se usa de memoria en algo comprobado: en ningún renglón aparecen premisas verdaderas con conclusión falsa. Así se justifica una regla de inferencia."
+},
+{
+  title: "Dos maneras de decir lo mismo",
+  situation: "Volvemos a la foto y la ubicación: p = la foto es pública, q = se ve la ubicación. Una persona dice ¬(p ∧ q), «no es cierto que ambas cosas se den». Otra dice ¬p ∨ ¬q, «o la foto no es pública o no se ve la ubicación».\n¿Dicen lo mismo? Construye la tabla de ambas fórmulas y compáralas.",
+  goal: "Meta: construir la tabla de las dos fórmulas y decidir si son equivalentes.",
+  steps: [
+    { type:"build", prompt:"Construye la segunda fórmula: «o la foto no es pública o no se ve la ubicación».",
+      tokens:["p","q","¬","∨","∧","(",")"], target:["¬","p","∨","¬","q"],
+      why:"Cada proposición va negada y la disyunción las une: ¬p ∨ ¬q.",
+      wrongWhy:"Son dos negaciones unidas por «o», sin paréntesis.",
+      work:"Segunda fórmula: ¬p ∨ ¬q" },
+    { type:"table", prompt:"Completa la tabla de ¬(p ∧ q) y de ¬p ∨ ¬q, renglón por renglón.",
+      note:"Para la primera columna, calcula p ∧ q y niégala. Para la segunda, niega cada proposición y forma la disyunción.",
+      columns:["p","q","¬(p ∧ q)","¬p ∨ ¬q"],
+      rows:[
+        { given:["V","V"], answer:["F","F"] },
+        { given:["V","F"], answer:["V","V"] },
+        { given:["F","V"], answer:["V","V"] },
+        { given:["F","F"], answer:["V","V"] }
+      ],
+      why:"Las dos columnas coinciden renglón por renglón: F, V, V, V en ambas.",
+      wrongWhy:"Revisa las casillas marcadas. La conjunción solo es verdadera con ambas verdaderas, y la disyunción solo es falsa con ambas falsas.",
+      work:"Tabla completa: ambas columnas F, V, V, V" },
+    { type:"choice", prompt:"Dos fórmulas con la misma columna de valores en todos los renglones son…",
+      options:["Contradictorias","Equivalentes","Contingentes","Incomparables"], answer:1,
+      why:"Son equivalentes: tienen el mismo valor en todos los casos posibles y pueden sustituirse una por otra.",
+      wrongWhy:"Si coincidieran en ser siempre opuestas serían contradictorias; aquí coinciden en el mismo valor.",
+      work:"Relación: fórmulas equivalentes" },
+    { type:"choice", prompt:"¿Qué ley acabas de comprobar con la tabla?",
+      options:["Modus tollens","Una ley de De Morgan: ¬(p ∧ q) equivale a ¬p ∨ ¬q","La ley de adhesión","El silogismo hipotético"],
+      answer:1,
+      why:"Es una de las leyes de De Morgan: negar una conjunción equivale a disyuntar las negaciones.",
+      wrongWhy:"La equivalencia entre negar una conjunción y disyuntar negaciones es la ley de De Morgan.",
+      work:"Ley comprobada: ¬(p ∧ q) ↔ ¬p ∨ ¬q (De Morgan)" }
+  ],
+  conclusion:"Las dos personas decían lo mismo con palabras distintas. La tabla lo demuestra sin apelar a la intuición: no existe renglón en el que una fórmula sea verdadera y la otra falsa."
+},
+{
+  title: "La tabla que delata una falacia",
+  situation: "El video que citaba fuentes razonaba: p → q, q, por tanto p. Como una sola fórmula: ((p → q) ∧ q) → p.\nSi el argumento fuera válido, la fórmula sería una tautología. Construye la tabla y busca el renglón que lo decide.",
+  goal: "Meta: construir la tabla, localizar el contraejemplo y clasificar la fórmula.",
+  steps: [
+    { type:"choice", prompt:"¿Qué renglón buscarías para mostrar que el argumento es inválido?",
+      options:["Uno con la fórmula verdadera","Uno con premisas verdaderas y conclusión falsa, es decir, la fórmula falsa","Uno con p verdadera","Uno con q falsa"],
+      answer:1,
+      why:"Un argumento es inválido si existe un caso con premisas verdaderas y conclusión falsa. En la tabla, ese caso es un renglón con la fórmula falsa.",
+      wrongWhy:"La validez se rompe con un solo caso de premisas verdaderas y conclusión falsa.",
+      work:"Objetivo: buscar un renglón con la fórmula falsa" },
+    { type:"table", prompt:"Completa la tabla de ((p → q) ∧ q) → p, renglón por renglón.",
+      note:"Calcula p → q, después la conjunción con q y al final el condicional completo.",
+      columns:["p","q","p → q","(p → q) ∧ q","((p → q) ∧ q) → p"],
+      rows:[
+        { given:["V","V"], answer:["V","V","V"] },
+        { given:["V","F"], answer:["F","F","V"] },
+        { given:["F","V"], answer:["V","V","F"] },
+        { given:["F","F"], answer:["V","F","V"] }
+      ],
+      why:"La columna final da V, V, F, V. El tercer renglón es el contraejemplo: premisas verdaderas y conclusión falsa.",
+      wrongWhy:"Revisa las casillas marcadas. Pon atención en el renglón con p falsa y q verdadera: ahí el condicional p → q es verdadero.",
+      work:"Tabla completa: columna final V, V, F, V" },
+    { type:"choice", prompt:"¿En qué renglón está el contraejemplo y qué significa?",
+      options:["p verdadera, q falsa: el video es confiable y no cita fuentes","p falsa, q verdadera: el video no es confiable pero cita fuentes, con premisas verdaderas y conclusión falsa","p falsa, q falsa: nada se cumple","No hay contraejemplo"],
+      answer:1,
+      why:"Con p falsa y q verdadera, p → q y q son verdaderas pero p es falsa. Es exactamente la situación que el argumento no puede descartar.",
+      wrongWhy:"El contraejemplo es el renglón donde la fórmula completa da falso.",
+      work:"Contraejemplo: p falsa, q verdadera" },
+    { type:"choice", prompt:"La fórmula es verdadera en unos renglones y falsa en otro. Es una…",
+      options:["Tautología","Contradicción","Contingencia","Equivalencia"], answer:2,
+      why:"Es una contingencia, no una tautología. Por tanto, el argumento no es válido: es la falacia de afirmación del consecuente.",
+      wrongWhy:"Con valores mezclados en la columna final, la fórmula depende de los valores de p y q.",
+      work:"Clasificación: contingencia; el argumento es inválido" }
+  ],
+  conclusion:"La tabla y el contraejemplo dicen lo mismo por dos caminos: afirmar el consecuente no garantiza el antecedente. Un solo renglón falso basta para descartar la forma completa."
+}
+]);
+
+/* Tema 7 · Reglas de inferencia y demostraciones formales */
+CASES.push([
+{
+  title: "Demostración: la cadena de avisos",
+  situation: "En la escuela funciona esta cadena de avisos: si se suspende la primera clase, se avisa por mensaje; si se avisa por mensaje, los alumnos no vienen; si los alumnos no vienen, se cancela el taller. Hoy se suspendió la primera clase.\nCon p = se suspende la primera clase, q = se avisa por mensaje, r = los alumnos no vienen, s = se cancela el taller, las premisas ya están en tu trabajo. Haz la demostración renglón por renglón: en cada paso elige la regla y los renglones sobre los que se aplica.",
+  goal: "Meta: demostrar s a partir de las premisas.",
+  initialWork:["p → q","q → r","r → s","p"],
+  steps: [
+    { type:"proof", prompt:"Obtén el renglón p → r. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus ponens","Silogismo hipotético","Modus tollens","Conjunción"],
+      correctRule:"Silogismo hipotético", correctLines:[1,2], result:"p → r",
+      why:"El silogismo hipotético encadena p → q con q → r y produce p → r.",
+      ruleFeedback:{
+        "Modus ponens":"El Modus ponens sí se puede aplicar, por ejemplo a los renglones 1 y 4, pero produciría q, no el renglón p → r que se busca en este paso.",
+        "Modus tollens":"El Modus tollens exige negar un consecuente, y ningún renglón niega q, r o s.",
+        "Conjunción":"La conjunción uniría dos renglones con ∧; no produce un condicional como p → r."
+      },
+      lineHint:"Busca dos condicionales encadenados: el consecuente del primero debe ser el antecedente del segundo." },
+    { type:"proof", prompt:"Obtén el renglón p → s. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus tollens","Conjunción","Silogismo hipotético","Modus ponens"],
+      correctRule:"Silogismo hipotético", correctLines:[5,3], result:"p → s",
+      why:"El renglón que acabas de obtener, p → r, se encadena con r → s y produce p → s.",
+      ruleFeedback:{
+        "Modus ponens":"El Modus ponens produciría una proposición simple, como q o s según los renglones, pero no el condicional p → s.",
+        "Modus tollens":"El Modus tollens exige la negación de un consecuente, y no hay ninguna negación entre los renglones.",
+        "Conjunción":"La conjunción forma una proposición con ∧, no el condicional p → s."
+      },
+      lineHint:"Encadena el renglón recién obtenido con el condicional cuyo antecedente es r." },
+    { type:"proof", prompt:"Obtén la conclusión s. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Silogismo hipotético","Modus ponens","Modus tollens","Simplificación"],
+      correctRule:"Modus ponens", correctLines:[6,4], result:"s",
+      why:"De p → s y p se obtiene s por Modus ponens. La demostración queda completa.",
+      ruleFeedback:{
+        "Silogismo hipotético":"El silogismo hipotético produce otro condicional, y ya no hace falta: se busca la proposición s.",
+        "Modus tollens":"El Modus tollens exige negar el consecuente s, y ese renglón no existe.",
+        "Simplificación":"La simplificación se aplica a una conjunción, y no hay ninguna conjunción entre los renglones."
+      },
+      lineHint:"Aplica la regla al condicional que tiene a s como consecuente y al renglón que afirma su antecedente." }
+  ],
+  conclusion:"Demostrado s: se cancela el taller. La demostración encadenó primero los condicionales y aplicó el Modus ponens al final; también habría funcionado aplicar Modus ponens tres veces, renglón por renglón."
+},
+{
+  title: "Demostración: el examen y la biblioteca",
+  situation: "Premisas: si hay examen mañana, el grupo estudia hoy; si el grupo estudia hoy, la biblioteca se llena; si la biblioteca abre hasta tarde, la biblioteca no se llena. Hay examen mañana.\nCon p = hay examen mañana, q = el grupo estudia hoy, r = la biblioteca se llena, s = la biblioteca abre hasta tarde, las premisas ya están en tu trabajo. Haz la demostración renglón por renglón.",
+  goal: "Meta: demostrar ¬s, que la biblioteca no abre hasta tarde.",
+  initialWork:["p → q","q → r","s → ¬r","p"],
+  steps: [
+    { type:"proof", prompt:"Obtén el renglón q. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus tollens","Silogismo hipotético","Modus ponens","Modus tollendo ponens"],
+      correctRule:"Modus ponens", correctLines:[1,4], result:"q",
+      why:"De p → q y p se obtiene q por Modus ponens: el grupo estudia hoy.",
+      ruleFeedback:{
+        "Modus tollens":"El Modus tollens exige negar un consecuente; ningún renglón niega q o r todavía.",
+        "Silogismo hipotético":"El silogismo hipotético daría p → r, un condicional. En este paso se busca la proposición q.",
+        "Modus tollendo ponens":"Esa regla se aplica a una disyunción, y no hay ninguna disyunción entre las premisas."
+      },
+      lineHint:"Busca el condicional cuyo consecuente es q y el renglón que afirma su antecedente." },
+    { type:"proof", prompt:"Obtén el renglón r. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus ponens","Modus tollens","Conjunción","Silogismo hipotético"],
+      correctRule:"Modus ponens", correctLines:[2,5], result:"r",
+      why:"De q → r y el renglón q que acabas de obtener se sigue r: la biblioteca se llena.",
+      ruleFeedback:{
+        "Modus tollens":"El Modus tollens daría la negación de un antecedente, no la proposición r.",
+        "Conjunción":"La conjunción uniría dos renglones con ∧; no produce r sola.",
+        "Silogismo hipotético":"El silogismo hipotético produce un condicional, y en este paso se busca r."
+      },
+      lineHint:"Usa el condicional q → r junto con el renglón que acabas de demostrar." },
+    { type:"proof", prompt:"Obtén la conclusión ¬s. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus ponens","Silogismo hipotético","Modus tollens","Ley de adhesión"],
+      correctRule:"Modus tollens", correctLines:[3,6], result:"¬s",
+      why:"La premisa s → ¬r tiene por consecuente ¬r. El renglón r niega ese consecuente, así que por Modus tollens se obtiene ¬s.",
+      ruleFeedback:{
+        "Modus ponens":"El Modus ponens exigiría afirmar el antecedente s, y ese renglón no está demostrado; además produciría ¬r, no ¬s.",
+        "Silogismo hipotético":"No hay cadena de condicionales que produzca ¬s: ¬s no es un condicional.",
+        "Ley de adhesión":"La ley de adhesión forma una disyunción a partir de un renglón; no produce ¬s."
+      },
+      lineHint:"Fíjate en la premisa cuyo consecuente es ¬r: el renglón r es la negación de ese consecuente." }
+  ],
+  conclusion:"Demostrado ¬s. El paso delicado era el último: el consecuente de la tercera premisa ya venía negado, y afirmar r equivale a negarlo. Ahí el Modus tollens trabaja con una doble negación encubierta."
+},
+{
+  title: "Demostración: el turno y el examen",
+  situation: "Premisas: Ana cubre la mañana o la tarde, pero no ambos turnos; si cubre la mañana, llega antes de las siete; Ana no llegó antes de las siete; si cubre la tarde, puede presentar el examen a las cinco.\nCon p = Ana cubre la mañana, q = Ana cubre la tarde, r = Ana llega antes de las siete, s = Ana puede presentar el examen a las cinco, las premisas ya están en tu trabajo. Haz la demostración renglón por renglón.",
+  goal: "Meta: demostrar s, que Ana puede presentar el examen a las cinco.",
+  initialWork:["p ⊕ q","p → r","¬r","q → s"],
+  steps: [
+    { type:"proof", prompt:"Obtén el renglón ¬p. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus ponendo tollens","Modus ponens","Modus tollens","Modus tollendo ponens"],
+      correctRule:"Modus tollens", correctLines:[2,3], result:"¬p",
+      why:"De p → r y ¬r se obtiene ¬p por Modus tollens: Ana no cubre el turno de la mañana.",
+      ruleFeedback:{
+        "Modus ponendo tollens":"Esa regla exige afirmar un disyunto de la disyunción exclusiva, y todavía no se ha afirmado ni p ni q.",
+        "Modus ponens":"El Modus ponens exigiría afirmar p, y produciría r, que es justo lo que la tercera premisa niega.",
+        "Modus tollendo ponens":"Esa regla exige negar un disyunto, y aún no se tiene ¬p ni ¬q: ¬p es lo que se busca en este paso."
+      },
+      lineHint:"Trabaja primero con el condicional p → r y el renglón que niega su consecuente." },
+    { type:"proof", prompt:"Obtén el renglón q. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus ponendo tollens","Modus tollendo ponens","Modus ponens","Conjunción"],
+      correctRule:"Modus tollendo ponens", correctLines:[1,5], result:"q",
+      why:"Negado el disyunto p en p ⊕ q, se afirma el otro: q. Ana cubre el turno de la tarde.",
+      ruleFeedback:{
+        "Modus ponendo tollens":"Esa regla afirma un disyunto para negar el otro. Aquí ocurre lo contrario: se niega p para afirmar q.",
+        "Modus ponens":"El Modus ponens se aplica a un condicional y su antecedente; la disyunción del primer renglón no es un condicional.",
+        "Conjunción":"La conjunción uniría dos renglones con ∧; no produce q sola."
+      },
+      lineHint:"Usa la disyunción exclusiva junto con el renglón que acabas de demostrar." },
+    { type:"proof", prompt:"Obtén la conclusión s. Elige la regla y los renglones sobre los que se aplica.",
+      rules:["Modus tollens","Modus ponens","Silogismo hipotético","Simplificación"],
+      correctRule:"Modus ponens", correctLines:[4,6], result:"s",
+      why:"De q → s y el renglón q se obtiene s por Modus ponens. La demostración queda completa.",
+      ruleFeedback:{
+        "Modus tollens":"El Modus tollens exigiría negar s, y ese renglón no existe; además daría ¬q.",
+        "Silogismo hipotético":"No queda cadena de condicionales por encadenar: se busca la proposición s.",
+        "Simplificación":"La simplificación se aplica a una conjunción, y no hay ninguna entre los renglones."
+      },
+      lineHint:"Aplica la regla al condicional q → s con el renglón que afirma su antecedente." }
+  ],
+  conclusion:"Demostrado s. La demostración combinó tres reglas distintas: Modus tollens para descartar la mañana, Modus tollendo ponens para quedarse con la tarde y Modus ponens para cerrar. Así se trabaja una demostración completa."
+}
+]);
+
+var LETTERS = ["a", "b", "c", "d"];
+var completed = {};      // índice de tema -> mejor resultado en preguntas
+var completedCases = {}; // índice de tema -> { índice de caso -> pasos a la primera }
+var currentTopic = 0;
+var current = null;      // preguntas: { topic, index, answers: [] }
+var currentCase = null;  // caso en curso
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["home","topicHome","caseList","caseRunner","practice","result"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+function casesDoneCount(topicIndex){
+  var done = completedCases[topicIndex] || {};
+  return Object.keys(done).length;
+}
+
+function renderHome(){
+  var list = $("topicList");
+  list.innerHTML = "";
+  TOPICS.forEach(function(topic, i){
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "topic-btn";
+    var done = "";
+    if (completed[i] !== undefined){
+      done += '<span class="chip done">Preguntas: ' + completed[i] + " / 8</span>";
+    }
+    if (casesDoneCount(i) > 0){
+      done += '<span class="chip done">Casos resueltos: ' + casesDoneCount(i) + " / " + CASES[i].length + "</span>";
+    }
+    btn.innerHTML =
+      '<span class="topic-num">' + (i + 1) + "</span>" +
+      '<span class="topic-main">' +
+        '<span class="topic-title"></span>' +
+        '<span class="topic-scope"></span>' +
+        '<span class="topic-meta"><span class="chip">8 preguntas</span><span class="chip">3 casos para resolver</span>' + done + "</span>" +
+      "</span>" +
+      '<span class="topic-arrow" aria-hidden="true">›</span>';
+    btn.querySelector(".topic-title").textContent = topic.title;
+    btn.querySelector(".topic-scope").textContent = topic.scope;
+    btn.addEventListener("click", function(){ openTopic(i); });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+
+function openTopic(i){
+  currentTopic = i;
+  var topic = TOPICS[i];
+  $("topicKicker").textContent = "Tema " + (i + 1) + " de 7 · Humanidades I";
+  $("topicTitle").textContent = topic.title;
+  $("topicScope").textContent = topic.scope;
+  var qStatus = $("questionsStatus");
+  if (completed[i] !== undefined){
+    qStatus.textContent = "Mejor resultado: " + completed[i] + " / 8";
+    qStatus.className = "mode-status done";
+  } else {
+    qStatus.textContent = "8 preguntas";
+    qStatus.className = "mode-status";
+  }
+  var cStatus = $("casesStatus");
+  var doneCases = casesDoneCount(i);
+  if (doneCases > 0){
+    cStatus.textContent = "Casos resueltos: " + doneCases + " / " + CASES[i].length;
+    cStatus.className = "mode-status done";
+  } else {
+    cStatus.textContent = CASES[i].length + " casos paso a paso";
+    cStatus.className = "mode-status";
+  }
+  show("topicHome");
+}
+
+function startQuestions(i){
+  currentTopic = i;
+  current = { topic: i, index: 0, answers: [] };
+  var topic = TOPICS[i];
+  $("practiceKicker").textContent = "Tema " + (i + 1) + " de 7 · Preguntas";
+  $("practiceTitle").textContent = topic.title;
+  $("practiceScope").textContent = topic.scope;
+  show("practice");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  var topic = TOPICS[current.topic];
+  var item = topic.questions[current.index];
+  var total = topic.questions.length;
+
+  $("progressFill").style.width = (current.index / total * 100) + "%";
+  $("progressLabel").textContent = "Pregunta " + (current.index + 1) + " de " + total;
+
+  var qText = $("qText");
+  qText.textContent = item.q;
+  if (item.form){
+    var span = document.createElement("span");
+    span.className = "form";
+    span.textContent = item.form;
+    qText.appendChild(span);
+  }
+
+  var box = $("options");
+  box.innerHTML = "";
+  item.o.forEach(function(opt, j){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    var letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = LETTERS[j];
+    var text = document.createElement("span");
+    text.textContent = opt;
+    b.appendChild(letter);
+    b.appendChild(text);
+    b.addEventListener("click", function(){ answer(j); });
+    box.appendChild(b);
+  });
+
+  $("feedback").classList.add("hidden");
+}
+
+function answer(j){
+  var topic = TOPICS[current.topic];
+  var item = topic.questions[current.index];
+  var buttons = $("options").querySelectorAll(".opt");
+  buttons.forEach(function(b){ b.disabled = true; });
+  buttons[item.a].classList.add("correct");
+  var right = j === item.a;
+  if (!right) buttons[j].classList.add("wrong");
+  current.answers.push(j);
+
+  var verdict = $("verdict");
+  verdict.textContent = right ? "Correcto." : "Incorrecto.";
+  verdict.className = "verdict " + (right ? "ok" : "bad");
+  $("why").textContent = item.why;
+  $("progressFill").style.width = ((current.index + 1) / topic.questions.length * 100) + "%";
+  $("nextBtn").textContent =
+    current.index + 1 < topic.questions.length ? "Siguiente pregunta" : "Ver el resultado";
+  $("feedback").classList.remove("hidden");
+  $("nextBtn").focus({ preventScroll: true });
+  $("feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function next(){
+  if (current.index + 1 < TOPICS[current.topic].questions.length){
+    current.index++;
+    renderQuestion();
+    $("questionCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    finish();
+  }
+}
+
+function finish(){
+  var topic = TOPICS[current.topic];
+  var score = 0;
+  var missed = [];
+  topic.questions.forEach(function(item, i){
+    if (current.answers[i] === item.a) score++;
+    else missed.push(i);
+  });
+  if (completed[current.topic] === undefined || score > completed[current.topic]){
+    completed[current.topic] = score;
+  }
+
+  $("resultKicker").textContent = "Tema " + (current.topic + 1) + " de 7 · Resultado";
+  $("resultTitle").textContent = topic.title;
+  $("scoreNum").textContent = score;
+  $("scoreNote").textContent =
+    score === 8 ? "Sin errores en las preguntas. Ahora resuelve los casos del tema para aplicar lo mismo paso a paso." :
+    score >= 6  ? "Revisa las preguntas falladas en la lista siguiente y después resuelve los casos del tema." :
+    score >= 4  ? "Conviene repasar el tema en tus apuntes y volver a intentarlo. Las preguntas falladas están explicadas abajo." :
+                  "Repasa primero la explicación del tema en tus apuntes o en la hoja de la secuencia, y después repite las preguntas.";
+
+  var review = $("review");
+  review.innerHTML = "";
+  if (missed.length){
+    var h = document.createElement("h3");
+    h.textContent = "Preguntas por repasar";
+    review.appendChild(h);
+    missed.forEach(function(i){
+      var item = topic.questions[i];
+      var div = document.createElement("div");
+      div.className = "review-item";
+      var pq = document.createElement("p");
+      pq.className = "r-q";
+      pq.textContent = (i + 1) + ". " + item.q + (item.form ? "  " + item.form : "");
+      var py = document.createElement("p");
+      py.className = "r-yours";
+      py.textContent = "Tu respuesta: " + item.o[current.answers[i]];
+      var pr = document.createElement("p");
+      pr.className = "r-right";
+      pr.textContent = "Respuesta correcta: " + item.o[item.a];
+      var pw = document.createElement("p");
+      pw.className = "r-why";
+      pw.textContent = item.why;
+      div.appendChild(pq); div.appendChild(py); div.appendChild(pr); div.appendChild(pw);
+      review.appendChild(div);
+    });
+  }
+  show("result");
+}
+
+/* ---------- Casos para resolver ---------- */
+
+function renderCaseList(i){
+  currentTopic = i;
+  var topic = TOPICS[i];
+  $("caseListKicker").textContent = "Tema " + (i + 1) + " de 7 · " + topic.title;
+  $("caseListScope").textContent = "Cada caso se resuelve paso a paso. Si un paso sale mal, la explicación indica por qué y puedes intentarlo de nuevo; el trabajo construido queda registrado en pantalla.";
+  var list = $("caseListItems");
+  list.innerHTML = "";
+  CASES[i].forEach(function(caseItem, j){
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "case-btn";
+    var done = completedCases[i] && completedCases[i][j] !== undefined;
+    var status = done
+      ? '<span class="chip done">Resuelto · ' + completedCases[i][j] + " / " + caseItem.steps.length + " pasos a la primera</span>"
+      : '<span class="chip">Sin resolver</span>';
+    btn.innerHTML =
+      '<span class="topic-num">' + (j + 1) + "</span>" +
+      '<span class="topic-main">' +
+        '<span class="topic-title"></span>' +
+        '<span class="topic-scope"></span>' +
+        '<span class="topic-meta"><span class="chip">' + caseItem.steps.length + " pasos</span>" + status + "</span>" +
+      "</span>" +
+      '<span class="topic-arrow" aria-hidden="true">›</span>';
+    btn.querySelector(".topic-title").textContent = caseItem.title;
+    btn.querySelector(".topic-scope").textContent = caseItem.goal;
+    btn.addEventListener("click", function(){ startCase(i, j); });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+  show("caseList");
+}
+
+function startCase(topicIndex, caseIndex){
+  currentTopic = topicIndex;
+  var caseItem = CASES[topicIndex][caseIndex];
+  currentCase = {
+    topic: topicIndex,
+    caseIndex: caseIndex,
+    stepIndex: 0,
+    firstTry: 0,
+    stepHadError: false,
+    work: (caseItem.initialWork || []).slice()
+  };
+  $("caseKicker").textContent =
+    "Tema " + (topicIndex + 1) + " · Caso " + (caseIndex + 1) + " de " + CASES[topicIndex].length;
+  $("caseTitle").textContent = caseItem.title;
+  var situation = $("caseSituation");
+  situation.innerHTML = "";
+  caseItem.situation.split("\n").forEach(function(paragraph){
+    var p = document.createElement("p");
+    p.textContent = paragraph;
+    situation.appendChild(p);
+  });
+  $("caseGoal").textContent = caseItem.goal;
+  $("caseConclusion").classList.add("hidden");
+  $("stepCard").classList.remove("hidden");
+  renderWork();
+  show("caseRunner");
+  renderStep();
+}
+
+function renderWork(){
+  var box = $("worklogBox");
+  var list = $("workLines");
+  list.innerHTML = "";
+  currentCase.work.forEach(function(line){
+    var li = document.createElement("li");
+    li.textContent = line;
+    list.appendChild(li);
+  });
+  box.classList.toggle("hidden", currentCase.work.length === 0);
+}
+
+function makeFeedback(card){
+  var box = document.createElement("div");
+  box.className = "feedback-box hidden";
+  box.setAttribute("aria-live", "polite");
+  var verdict = document.createElement("p");
+  verdict.className = "verdict";
+  var why = document.createElement("p");
+  why.className = "why";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "next-btn hidden";
+  box.appendChild(verdict);
+  box.appendChild(why);
+  box.appendChild(btn);
+  card.appendChild(box);
+  return { box: box, verdict: verdict, why: why, btn: btn };
+}
+
+function showStepFeedback(feedback, ok, verdictText, whyText){
+  feedback.box.className = "feedback-box " + (ok ? "ok" : "bad");
+  feedback.verdict.textContent = verdictText;
+  feedback.why.textContent = whyText;
+  feedback.btn.classList.add("hidden");
+  feedback.box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function markStepError(){
+  currentCase.stepHadError = true;
+}
+
+function completeStep(feedback, step, workLine){
+  if (!currentCase.stepHadError) currentCase.firstTry++;
+  if (workLine){
+    currentCase.work.push(workLine);
+    renderWork();
+  }
+  var caseItem = CASES[currentCase.topic][currentCase.caseIndex];
+  var isLast = currentCase.stepIndex + 1 >= caseItem.steps.length;
+  $("caseProgressFill").style.width =
+    ((currentCase.stepIndex + 1) / caseItem.steps.length * 100) + "%";
+  showStepFeedback(feedback, true, "Correcto.", step.why);
+  feedback.btn.textContent = isLast ? "Ver la conclusión del caso" : "Siguiente paso";
+  feedback.btn.classList.remove("hidden");
+  feedback.btn.onclick = function(){
+    if (isLast) finishCase();
+    else {
+      currentCase.stepIndex++;
+      renderStep();
+      $("stepCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+  feedback.btn.focus({ preventScroll: true });
+}
+
+function renderStep(){
+  var caseItem = CASES[currentCase.topic][currentCase.caseIndex];
+  var step = caseItem.steps[currentCase.stepIndex];
+  currentCase.stepHadError = false;
+  $("caseProgressFill").style.width =
+    (currentCase.stepIndex / caseItem.steps.length * 100) + "%";
+  $("caseProgressLabel").textContent =
+    "Paso " + (currentCase.stepIndex + 1) + " de " + caseItem.steps.length;
+
+  var card = $("stepCard");
+  card.innerHTML = "";
+  var label = document.createElement("p");
+  label.className = "step-label";
+  label.textContent = "Paso " + (currentCase.stepIndex + 1);
+  card.appendChild(label);
+  var prompt = document.createElement("p");
+  prompt.className = "step-prompt";
+  prompt.textContent = step.prompt;
+  card.appendChild(prompt);
+  if (step.note){
+    var note = document.createElement("p");
+    note.className = "step-note";
+    note.textContent = step.note;
+    card.appendChild(note);
+  }
+
+  if (step.type === "choice") renderChoiceStep(card, step);
+  else if (step.type === "build") renderBuildStep(card, step);
+  else if (step.type === "table") renderTableStep(card, step);
+  else if (step.type === "proof") renderProofStep(card, step);
+}
+
+function renderChoiceStep(card, step){
+  var box = document.createElement("div");
+  box.className = "options";
+  var feedback = null;
+  step.options.forEach(function(opt, j){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    var letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = LETTERS[j];
+    var text = document.createElement("span");
+    text.textContent = opt;
+    b.appendChild(letter);
+    b.appendChild(text);
+    b.addEventListener("click", function(){
+      if (j === step.answer){
+        box.querySelectorAll(".opt").forEach(function(other){ other.disabled = true; });
+        b.classList.add("correct");
+        completeStep(feedback, step, step.work);
+      } else {
+        markStepError();
+        b.disabled = true;
+        b.classList.add("wrong");
+        showStepFeedback(feedback, false, "Todavía no.", step.wrongWhy || "Revisa la situación y prueba con otra opción.");
+      }
+    });
+    box.appendChild(b);
+  });
+  card.appendChild(box);
+  feedback = makeFeedback(card);
+}
+
+function renderBuildStep(card, step){
+  var assembled = [];
+  var assembledBox = document.createElement("div");
+  assembledBox.className = "assembled" + (step.ordered ? " ordered" : "");
+  assembledBox.setAttribute("aria-label", "Respuesta construida");
+  card.appendChild(assembledBox);
+
+  var bank = document.createElement("div");
+  bank.className = "token-bank";
+  card.appendChild(bank);
+
+  var actions = document.createElement("div");
+  actions.className = "build-actions";
+  var checkBtn = document.createElement("button");
+  checkBtn.type = "button";
+  checkBtn.className = "btn-primary";
+  checkBtn.textContent = "Comprobar";
+  var undoBtn = document.createElement("button");
+  undoBtn.type = "button";
+  undoBtn.className = "btn-ghost";
+  undoBtn.textContent = "Borrar el último";
+  var clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "btn-ghost";
+  clearBtn.textContent = "Limpiar";
+  actions.appendChild(checkBtn);
+  actions.appendChild(undoBtn);
+  actions.appendChild(clearBtn);
+  card.appendChild(actions);
+
+  var feedback = makeFeedback(card);
+  var locked = false;
+
+  function renderAssembled(){
+    assembledBox.innerHTML = "";
+    assembled.forEach(function(token, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "assembled-token";
+      b.textContent = step.ordered ? (idx + 1) + ". " + token : token;
+      b.disabled = locked;
+      b.addEventListener("click", function(){
+        assembled.splice(idx, 1);
+        renderAssembled();
+      });
+      assembledBox.appendChild(b);
+    });
+  }
+
+  step.tokens.forEach(function(token){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "token";
+    b.textContent = token;
+    b.addEventListener("click", function(){
+      assembled.push(token);
+      renderAssembled();
+    });
+    bank.appendChild(b);
+  });
+
+  undoBtn.addEventListener("click", function(){
+    assembled.pop();
+    renderAssembled();
+  });
+  clearBtn.addEventListener("click", function(){
+    assembled = [];
+    renderAssembled();
+  });
+  checkBtn.addEventListener("click", function(){
+    if (assembled.length === 0){
+      showStepFeedback(feedback, false, "Falta construir la respuesta.", "Toca las piezas en orden para formar tu respuesta y después comprueba.");
+      return;
+    }
+    var correct = assembled.length === step.target.length &&
+      assembled.every(function(token, idx){ return token === step.target[idx]; });
+    if (correct){
+      locked = true;
+      card.querySelectorAll("button").forEach(function(b){
+        if (b !== feedback.btn) b.disabled = true;
+      });
+      renderAssembled();
+      completeStep(feedback, step, step.work);
+    } else {
+      markStepError();
+      showStepFeedback(feedback, false, "Todavía no.", step.wrongWhy || "Revisa el orden de las piezas y vuelve a comprobar.");
+    }
+  });
+  renderAssembled();
+}
+
+function renderTableStep(card, step){
+  var activeRow = 0;
+  var values = step.rows.map(function(row){
+    return row.answer.map(function(){ return null; });
+  });
+
+  var wrap = document.createElement("div");
+  wrap.className = "truth-wrap";
+  var table = document.createElement("table");
+  table.className = "truth";
+  var thead = document.createElement("thead");
+  var headRow = document.createElement("tr");
+  step.columns.forEach(function(col){
+    var th = document.createElement("th");
+    th.textContent = col;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  var tbody = document.createElement("tbody");
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  card.appendChild(wrap);
+
+  var actions = document.createElement("div");
+  actions.className = "build-actions";
+  var checkBtn = document.createElement("button");
+  checkBtn.type = "button";
+  checkBtn.className = "btn-primary";
+  checkBtn.textContent = "Comprobar este renglón";
+  actions.appendChild(checkBtn);
+  card.appendChild(actions);
+
+  var feedback = makeFeedback(card);
+  var cellButtons = [];
+
+  step.rows.forEach(function(row, r){
+    var tr = document.createElement("tr");
+    row.given.forEach(function(value){
+      var td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    cellButtons.push([]);
+    row.answer.forEach(function(_, c){
+      var td = document.createElement("td");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell-btn";
+      b.textContent = "—";
+      b.setAttribute("aria-label", "Renglón " + (r + 1) + ", columna " + step.columns[row.given.length + c] + ": tocar para cambiar entre verdadero y falso");
+      b.addEventListener("click", function(){
+        values[r][c] = values[r][c] === "V" ? "F" : "V";
+        b.textContent = values[r][c];
+        b.classList.remove("cell-wrong");
+      });
+      td.appendChild(b);
+      tr.appendChild(td);
+      cellButtons[r].push(b);
+    });
+    tbody.appendChild(tr);
+  });
+
+  function refreshRows(){
+    Array.prototype.forEach.call(tbody.rows, function(tr, r){
+      tr.className = r === activeRow ? "active-row" : (r < activeRow ? "locked-row" : "");
+      cellButtons[r].forEach(function(b){ b.disabled = r !== activeRow; });
+    });
+    checkBtn.disabled = activeRow >= step.rows.length;
+  }
+
+  checkBtn.addEventListener("click", function(){
+    var row = step.rows[activeRow];
+    if (values[activeRow].some(function(v){ return v === null; })){
+      showStepFeedback(feedback, false, "Renglón incompleto.", "Toca cada casilla del renglón para poner V o F antes de comprobar.");
+      return;
+    }
+    var allRight = true;
+    row.answer.forEach(function(expected, c){
+      var b = cellButtons[activeRow][c];
+      if (values[activeRow][c] === expected){
+        b.classList.add("cell-right");
+        b.classList.remove("cell-wrong");
+      } else {
+        allRight = false;
+        b.classList.add("cell-wrong");
+        b.classList.remove("cell-right");
+      }
+    });
+    if (!allRight){
+      markStepError();
+      showStepFeedback(feedback, false, "Hay casillas por corregir.", step.wrongWhy || "Revisa las casillas marcadas y vuelve a comprobar el renglón.");
+      return;
+    }
+    activeRow++;
+    refreshRows();
+    if (activeRow >= step.rows.length){
+      completeStep(feedback, step, step.work);
+    } else {
+      showStepFeedback(feedback, true, "Renglón correcto.", "Sigue con el renglón " + (activeRow + 1) + " de " + step.rows.length + ".");
+    }
+  });
+  refreshRows();
+}
+
+function renderProofStep(card, step){
+  var lines = currentCase.work.slice();
+  var selectedLines = [];
+  var selectedRule = null;
+
+  var linesBox = document.createElement("div");
+  linesBox.className = "proof-lines";
+  card.appendChild(linesBox);
+
+  var ruleLabel = document.createElement("p");
+  ruleLabel.className = "step-note";
+  ruleLabel.textContent = "Regla que vas a aplicar:";
+  card.appendChild(ruleLabel);
+
+  var ruleBank = document.createElement("div");
+  ruleBank.className = "rule-bank";
+  card.appendChild(ruleBank);
+
+  var actions = document.createElement("div");
+  actions.className = "build-actions";
+  var applyBtn = document.createElement("button");
+  applyBtn.type = "button";
+  applyBtn.className = "btn-primary";
+  applyBtn.textContent = "Aplicar la regla";
+  actions.appendChild(applyBtn);
+  card.appendChild(actions);
+
+  var feedback = makeFeedback(card);
+  var locked = false;
+
+  lines.forEach(function(line, idx){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "proof-line";
+    b.setAttribute("aria-pressed", "false");
+    var num = document.createElement("span");
+    num.className = "line-num";
+    num.textContent = idx + 1;
+    var text = document.createElement("span");
+    text.textContent = line;
+    b.appendChild(num);
+    b.appendChild(text);
+    b.addEventListener("click", function(){
+      var pos = selectedLines.indexOf(idx + 1);
+      if (pos >= 0) selectedLines.splice(pos, 1);
+      else selectedLines.push(idx + 1);
+      b.classList.toggle("selected", pos < 0);
+      b.setAttribute("aria-pressed", pos < 0 ? "true" : "false");
+    });
+    linesBox.appendChild(b);
+  });
+
+  step.rules.forEach(function(rule){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rule-chip";
+    b.textContent = rule;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){
+      selectedRule = rule;
+      ruleBank.querySelectorAll(".rule-chip").forEach(function(chip){
+        var isSelected = chip === b;
+        chip.classList.toggle("selected", isSelected);
+        chip.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      });
+    });
+    ruleBank.appendChild(b);
+  });
+
+  applyBtn.addEventListener("click", function(){
+    if (locked) return;
+    if (!selectedRule || selectedLines.length === 0){
+      showStepFeedback(feedback, false, "Falta elegir.", "Selecciona los renglones sobre los que vas a trabajar y la regla que vas a aplicar.");
+      return;
+    }
+    if (selectedRule !== step.correctRule){
+      markStepError();
+      var message = (step.ruleFeedback && step.ruleFeedback[selectedRule]) ||
+        "Con esa regla no se obtiene el renglón buscado. Revisa qué produce cada regla y vuelve a intentarlo.";
+      showStepFeedback(feedback, false, "Esa regla no produce el renglón buscado.", message);
+      return;
+    }
+    var sortedSelected = selectedLines.slice().sort(function(a, b){ return a - b; });
+    var sortedCorrect = step.correctLines.slice().sort(function(a, b){ return a - b; });
+    var linesRight = sortedSelected.length === sortedCorrect.length &&
+      sortedSelected.every(function(n, idx){ return n === sortedCorrect[idx]; });
+    if (!linesRight){
+      markStepError();
+      showStepFeedback(feedback, false, "La regla es la correcta, pero no sobre esos renglones.", step.lineHint || "Revisa qué renglones contienen las proposiciones que la regla necesita.");
+      return;
+    }
+    locked = true;
+    card.querySelectorAll("button").forEach(function(b){
+      if (b !== feedback.btn) b.disabled = true;
+    });
+    completeStep(feedback, step, step.result);
+  });
+}
+
+function finishCase(){
+  var caseItem = CASES[currentCase.topic][currentCase.caseIndex];
+  if (!completedCases[currentCase.topic]) completedCases[currentCase.topic] = {};
+  var previous = completedCases[currentCase.topic][currentCase.caseIndex];
+  if (previous === undefined || currentCase.firstTry > previous){
+    completedCases[currentCase.topic][currentCase.caseIndex] = currentCase.firstTry;
+  }
+  $("caseProgressFill").style.width = "100%";
+  $("caseProgressLabel").textContent =
+    "Caso resuelto · " + currentCase.firstTry + " / " + caseItem.steps.length + " pasos a la primera";
+  $("stepCard").classList.add("hidden");
+  $("caseConclusionText").textContent = caseItem.conclusion;
+  var nextBtn = $("nextCaseBtn");
+  if (currentCase.caseIndex + 1 < CASES[currentCase.topic].length){
+    nextBtn.textContent = "Siguiente caso";
+    nextBtn.onclick = function(){ startCase(currentCase.topic, currentCase.caseIndex + 1); };
+  } else {
+    nextBtn.textContent = "Volver a la lista de casos";
+    nextBtn.onclick = function(){ renderCaseList(currentCase.topic); };
+  }
+  $("caseConclusion").classList.remove("hidden");
+  $("caseConclusion").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  window.scrollTo(0, 0);
+}
+
+$("nextBtn").addEventListener("click", next);
+$("topicBackBtn").addEventListener("click", function(){ renderHome(); show("home"); });
+$("questionsModeBtn").addEventListener("click", function(){ startQuestions(currentTopic); });
+$("casesModeBtn").addEventListener("click", function(){ renderCaseList(currentTopic); });
+$("caseListBackBtn").addEventListener("click", function(){ openTopic(currentTopic); });
+$("caseBackBtn").addEventListener("click", function(){ renderCaseList(currentTopic); });
+$("repeatCaseBtn").addEventListener("click", function(){ startCase(currentCase.topic, currentCase.caseIndex); });
+$("backBtn").addEventListener("click", function(){ openTopic(current.topic); });
+$("resultBackBtn").addEventListener("click", function(){ openTopic(current.topic); });
+$("homeBtn").addEventListener("click", function(){ renderHome(); show("home"); });
+$("retryBtn").addEventListener("click", function(){ startQuestions(current.topic); });
+$("resultCasesBtn").addEventListener("click", function(){ renderCaseList(current.topic); });
+
+renderHome();
+</script>
+</body>
+</html>
